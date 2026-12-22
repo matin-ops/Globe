@@ -249,12 +249,22 @@ export class Globe {
       const active = id === model.selected || id === this.hover;
       dot(p[0], p[1], active ? 5 : 3.2, model.fill(id) || T.land, active ? T.select : T.border, active ? 2 : 1);
     }
+    const names = [];
     for (const m of model.marks) {
       const p = this.screen(m.ll);
       if (!p) continue;
       dot(p[0], p[1], m.on ? 5 : 3.6, m.on ? T.sub : T.halo2, m.on ? T.halo2 : T.text, m.on ? 2 : 1);
-      if (m.name && !moving) text(m.name, p[0], p[1] - 14, 11, 700, false);
+      if (m.name && !moving) names.push([m.name, p[0], p[1] - 14]);
     }
+    // Nummerierte Treffer, Platz 1 liegt obenauf. Ortsnamen kommen darüber, Ländernamen weichen aus.
+    const pins = (model.pins ?? []).map((m) => ({ n: m.n, p: this.screen(m.ll) })).filter((m) => m.p).reverse();
+    for (const { n, p } of pins) {
+      dot(p[0], p[1], 10, '#DCE22A', '#1A2310', 1.5);
+      ctx.font = `700 11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1A2310'; ctx.fillText(n, p[0], p[1] + 0.5);
+    }
+    for (const [name, x, y] of names) text(name, x, y, 11, 700, false);
+    for (const { p } of pins) taken.push([p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11]);
     for (const id in model.badges) {
       const c = this.countries[id], p = c && this.screen(c.ll);
       if (!p) continue;

@@ -1,8 +1,9 @@
 // Detailansicht eines Landes
 import { html, useEffect, useState } from '../../vendor/preact.js';
-import { BUDGET, MONTHS, VISA, WISH, formatDate, speedClass, temperature, visaText } from '../data.js';
+import { BUDGET, MONTHS, MONTHS_SHORT, VISA, WISH, formatDate, speedClass, temperature, visaText } from '../data.js';
 import { WISHES } from '../store.js';
 import { Dot, Flag, Icon, MonthStrip } from './bits.js';
+import { Fit, Holidays, Money, Now, Offers, Practical } from './profile.js';
 
 const WARN_TEXT = {
   2: ['Reisewarnung', 'Das Auswärtige Amt warnt vor Reisen in dieses Land.'],
@@ -32,8 +33,16 @@ function Years({ years, onChange }) {
   </div>`;
 }
 
-export function Country({ id, data, entry, warning, month, store, onClose }) {
-  const c = data.countries[id];
+export function Country({ id, data, entry, warning, month: viewMonth, finding, store, onClose }) {
+  const c = data.countries[id], profile = data.profiles[id];
+  // Aus dem Zielfinder geöffnet gilt der gewählte Zeitraum statt des Reisemonats der Karte
+  const months = finding ? finding.period.months : [viewMonth];
+  const link = warning && `https://www.auswaertiges-amt.de/de/aussenpolitik/laender/${warning[1]}`;
+  const within = (list) => {
+    const hit = months.filter((m) => list.includes(m));
+    if (hit.length === 1) return `im ${MONTHS[hit[0]]}`;
+    return hit.length === months.length ? 'im ganzen Zeitraum' : hit.length ? `im ${hit.map((m) => MONTHS_SHORT[m]).join(', ')}` : null;
+  };
   const temps = MONTHS.map((_, i) => temperature(c, i));
   const set = (patch) => store.update(id, patch);
   const speed = c.speed != null && speedClass(c.speed);
@@ -54,24 +63,32 @@ export function Country({ id, data, entry, warning, month, store, onClose }) {
         onClick=${() => set({ wish: entry.wish === w ? null : w })}><${Dot} color=${WISH[w].color} />${w === 'want' && entry.visited ? 'Nochmal hin' : w === 'want' ? 'Will ich hin' : WISH[w].short}</button>`)}
     </div>
 
-    ${warning?.[0] > 0 && html`<a class=${`alert l${warning[0]}`} target="_blank" rel="noopener" href=${`https://www.auswaertiges-amt.de/de/aussenpolitik/laender/${warning[1]}`}>
+    ${warning?.[0] > 0 && html`<a class=${`alert l${warning[0]}`} target="_blank" rel="noopener" href=${link}>
       <${Icon} name="alert" /><span><b>${WARN_TEXT[warning[0]][0]}</b>${WARN_TEXT[warning[0]][1]}<small>Auswärtiges Amt, ${formatDate(warning[2])} · Details lesen</small></span></a>`}
 
+    ${finding && html`<${Fit} id=${id} ...${finding} />`}
+
     <dl class="facts">
-      <div><dt>Visum</dt><dd>${c.visa && html`<${Dot} color=${VISA[c.visa[0]].color} />`}${visaText(c)}</dd></div>
       <div><dt>Budget</dt><dd>${c.budget != null ? html`<${Dot} color=${BUDGET[c.budget].color} />${BUDGET[c.budget].sign} ${BUDGET[c.budget].label}` : 'Keine Angabe'}</dd></div>
       <div><dt>Internet</dt><dd>${speed ? html`<${Dot} color=${speed.color} />${Math.round(c.speed)} Mbit/s · ${speed.word}` : 'Keine Angabe'}</dd></div>
+      <div><dt>Visum</dt><dd>${c.visa && html`<${Dot} color=${VISA[c.visa[0]].color} />`}${visaText(c)}</dd></div>
     </dl>
 
+    ${profile && html`<${Now} profile=${profile} /><${Offers} profile=${profile} />`}
+
     ${c.months && html`<section class="block"><h2>Beste Reisezeit</h2>
-      <${MonthStrip} months=${c.months} current=${month} temps=${temps.map((t) => t.value)} />
+      <${MonthStrip} months=${c.months} current=${months} temps=${temps.map((t) => t.value)} />
       <p class="fine">Durchschnitt in °C${temps[0].estimated ? ', grob geschätzt' : ''}</p>
     </section>`}
     ${c.sub && html`<section class="block"><h2>Nach Region</h2>
-      ${c.sub.map((r) => html`<div class="sub" key=${r.n}><span>${r.n}${r.m.includes(month) && html`<em>passt im ${MONTHS[month]}</em>`}</span><${MonthStrip} months=${r.m} current=${month} /></div>`)}
+      ${c.sub.map((r) => html`<div class="sub" key=${r.n}><span>${r.n}${within(r.m) && html`<em>passt ${within(r.m)}</em>`}</span><${MonthStrip} months=${r.m} current=${months} /></div>`)}
     </section>`}
     ${c.hazards && html`<section class="block"><h2>Naturgefahren</h2>
-      ${c.hazards.map((h) => html`<div class="sub hazard" key=${h.l}><span>${h.l}${h.m.includes(month) && html`<em>Saison im ${MONTHS[month]}</em>`}</span><${MonthStrip} months=${h.m} current=${month} /></div>`)}
+      ${c.hazards.map((h) => html`<div class="sub hazard" key=${h.l}><span>${h.l}${within(h.m) && html`<em>Saison ${within(h.m)}</em>`}</span><${MonthStrip} months=${h.m} current=${months} /></div>`)}
+    </section>`}
+
+    ${profile && html`<section class="block"><h2>Praktisches</h2>
+      <${Money} currency=${profile.cur} /><${Holidays} a2=${c.a2} /><${Practical} profile=${profile} link=${link} />
     </section>`}
 
     <section class="block"><h2>Notiz</h2><${Note} key=${id} value=${entry.note} onSave=${(note) => set({ note })} /></section>

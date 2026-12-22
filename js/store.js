@@ -1,7 +1,10 @@
 // Persönliche Daten: Wünsche, besuchte Länder, Notizen. Liegen nur in diesem Browser.
+import { cleanFinder } from './finder.js';
+
 const KEY = 'globus-v2';
 const OLD_STATUS = 'globus-status-v1'; // Format der ersten Version, bleibt als Sicherung unangetastet
 const OLD_THEME = 'globus-theme-v1';
+const FINDER_DEFAULT = cleanFinder();
 
 export const WISHES = ['want', 'neutral', 'no'];
 export const emptyEntry = () => ({ wish: null, visited: false, years: [], note: '', t: 0 });
@@ -54,6 +57,7 @@ function cleanProfiles(raw) {
   for (const [id, p] of Object.entries(raw ?? {})) {
     if (!/^[\w-]{1,40}$/.test(id) || !p) continue;
     out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries) };
+    if (p.finder) out[id].finder = cleanFinder(p.finder);
   }
   return out;
 }
@@ -92,12 +96,19 @@ export class Store {
     this.profiles[this.active] = { ...this.profiles[this.active], countries: { ...this.countries, [id]: entry } };
     this.save();
   }
+  // Einstellungen des Zielfinders: Zeitraum, Gewichte, Interessen
+  get finder() { return this.profiles[this.active].finder ?? FINDER_DEFAULT; }
+  setFinder(patch) {
+    this.profiles[this.active] = { ...this.profiles[this.active], finder: cleanFinder({ ...this.finder, ...patch, t: Date.now() }) };
+    this.save();
+  }
   setTheme(theme) { this.theme = theme; this.save(); }
   importBackup(text) {
     const incoming = parseBackup(text);
     for (const [id, p] of Object.entries(incoming)) {
       const mine = this.profiles[id];
       this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries) } : p;
+      if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
     }
     this.save();
   }

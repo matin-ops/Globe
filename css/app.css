@@ -63,8 +63,8 @@ small { display: block; font-size: 12px; color: var(--soft); font-weight: 400; }
 .detail { right: 20px; top: 76px; bottom: 20px; width: 356px; animation: slide .28s cubic-bezier(.2, .8, .3, 1); }
 @keyframes slide { from { opacity: 0; transform: translateX(24px); } }
 .scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px; flex: 1; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; }
-.side nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 12px 0; padding: 4px; border-radius: 16px; background: var(--fill); }
-.side nav button { padding: 9px; border-radius: 12px; text-align: center; color: var(--soft); }
+.side nav { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 4px; margin: 12px 12px 0; padding: 4px; border-radius: 16px; background: var(--fill); }
+.side nav button { padding: 9px 4px; font-size: 13px; border-radius: 12px; text-align: center; color: var(--soft); }
 .side nav button[aria-pressed=true] { background: var(--solid); color: var(--fg); font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
 h2 { font-size: 13px; font-weight: 700; margin: 20px 0 8px; }
 .scroll > h2:first-child { margin-top: 0; }
@@ -188,7 +188,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 
 /* Handy */
 @media (max-width: 860px) {
-  .top { grid-template-columns: 1fr auto; padding: max(10px, env(safe-area-inset-top)) 12px 10px; gap: 8px; }
+  .top { grid-template-columns: minmax(0, 1fr) auto; padding: max(10px, env(safe-area-inset-top)) 12px 10px; gap: 8px; }
   .brand { display: none; }
   .actions { gap: 6px; }
   .zoom { display: none; }
@@ -196,8 +196,8 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
   .monthbar { width: 100%; }
   .mini { border-radius: 16px; }
   .mini .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; padding: 8px 14px; background: none; font-size: 12px; }
-  .tabs { position: fixed; z-index: 7; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 22px; padding: 5px; }
-  .tabs button { display: grid; justify-items: center; gap: 2px; padding: 7px 4px; border-radius: 17px; font-size: 12px; color: var(--soft); }
+  .tabs { position: fixed; z-index: 7; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 22px; padding: 5px; }
+  .tabs button { display: grid; justify-items: center; gap: 2px; padding: 7px 0; border-radius: 17px; font-size: 11.5px; white-space: nowrap; color: var(--soft); }
   .tabs button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 58%; border-radius: 26px 26px 0 0; border-width: 1px 0 0; display: flex; flex-direction: column; animation: rise .3s cubic-bezier(.2, .8, .3, 1); background: var(--solid); }
   .sheet .scroll { padding: 4px 18px calc(96px + env(safe-area-inset-bottom)); }

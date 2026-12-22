@@ -83,8 +83,8 @@ async function json(url, options) {
 }
 
 export async function loadCore() {
-  const [data, map, warnings] = await Promise.all([json('data/countries.json'), json('data/world.json'), json('data/warnings.json')]);
-  return { countries: data.countries, meta: data.meta, map, warnings };
+  const [data, profiles, map, warnings] = await Promise.all([json('data/countries.json'), json('data/profiles.json'), json('data/world.json'), json('data/warnings.json')]);
+  return { countries: data.countries, meta: data.meta, profiles, map, warnings };
 }
 export const loadDetail = () => json('data/world-detail.json');
 

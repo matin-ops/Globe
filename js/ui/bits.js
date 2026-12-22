@@ -11,6 +11,12 @@ const PATHS = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5',
   moon: 'M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10', target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14', upload: 'M12 16V5M7 9l5-5 5 5M5 20h14', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
+  finder: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15.5 8.5l-2 5-5 2 2-5 5-2', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2', calendar: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M4 10h16M8 3v4M16 3v4',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8M12 17v4', cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7', rain: 'M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 7a3.5 3.5 0 0 0 1 7M8 17l-1 3M12.5 17l-1 3M17 17l-1 3',
+  snow: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9', storm: 'M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 7a3.5 3.5 0 0 0 1 7M12.5 14l-2 3.5h3l-2 3.5',
+  natur: 'M5 19C4 9 10 4 20 4c0 10-5 16-15 15M5 19l8-8', strand: 'M3 12a9 9 0 0 1 18 0H3M12 12v8M12 20a2 2 0 0 0 4 0', berge: 'M2 19 9 6l4 7 2-3 7 9H2', kultur: 'M4 9l8-5 8 5H4M6 9v9M10 9v9M14 9v9M18 9v9M4 20h16',
+  essen: 'M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-2 1-3 4-3 7v3h3M17 3v18', stadt: 'M4 21V9h6v12M10 21V4h7v17M17 21v-9h3v9M2 21h20M13 8h1M13 12h1M13 16h1', tauchen: 'M3 12c4-6 10-6 14 0-4 6-10 6-14 0M17 12l4-4v8l-4-4M7.5 11h.01',
+  tiere: 'M12 12c-3 0-5 3-5 5s2 3 5 3 5-1 5-3-2-5-5-5M5 11h.01M9 6h.01M15 6h.01M19 11h.01',
   layers: 'M12 3l9 5-9 5-9-5 9-5M3 13l9 5 9-5', link: 'M8 16 17 7M9 7h8v8', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
 };
 export const Icon = ({ name, size = 18 }) => html`<svg class="icon" width=${size} height=${size} viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
@@ -24,7 +30,7 @@ export const Legend = ({ items }) => html`<ul class="legend">${items.map((i) => 
 // Zwölf Monate als Leiste, ideale Monate gefüllt, der gewählte umrandet
 export const MonthStrip = ({ months, current, temps }) => html`
   <ol class="strip" aria-label=${`Ideal: ${months.map((m) => MONTHS[m]).join(', ') || 'keine Angabe'}`}>
-    ${MONTHS_SHORT.map((m, i) => html`<li key=${m} title=${MONTHS[i]} class=${(months.includes(i) ? 'on ' : '') + (i === current ? 'now' : '')}>
+    ${MONTHS_SHORT.map((m, i) => html`<li key=${m} title=${MONTHS[i]} class=${(months.includes(i) ? 'on ' : '') + ([].concat(current).includes(i) ? 'now' : '')}>
       <span>${m[0]}</span>${temps && html`<b>${temps[i]}°</b>`}</li>`)}
   </ol>`;
 
