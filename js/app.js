@@ -7,6 +7,7 @@ import { Explore, MonthBar } from './ui/explore.js';
 import { Mine, statistics } from './ui/mine.js';
 import { Country } from './ui/country.js';
 import { Search } from './ui/search.js';
+import { FlightsPanel, useFlights } from './ui/flights.js';
 import { Icon, Legend } from './ui/bits.js';
 
 const mobileQuery = matchMedia('(max-width: 860px)');
@@ -21,7 +22,7 @@ function useMobile() {
   return mobile;
 }
 
-function Tooltip({ hover, data, warnings, view }) {
+function Tooltip({ hover, data, warnings, view, note }) {
   if (!hover) return null;
   const c = data.countries[hover.id];
   if (!c) return null;
@@ -29,6 +30,7 @@ function Tooltip({ hover, data, warnings, view }) {
   return html`<div class=${`tip${hover.y < 110 ? ' below' : ''}`} style=${{ left: `${hover.x}px`, top: `${hover.y}px` }}>
     <b>${c.name}</b><span>${visaText(c)}</span>
     ${view.mode === 'best' && html`<span>Ø ${t.value} °C im ${MONTHS[view.month]}${t.estimated ? ' (geschätzt)' : ''}</span>`}
+    ${note && html`<span>${note}</span>`}
     ${level > 0 && html`<span class="warn">${level === 2 ? 'Reisewarnung' : 'Teilreisewarnung'}</span>`}
   </div>`;
 }
@@ -67,7 +69,7 @@ const Summary = ({ stats, theme, onPick }) => html`<div class="summary glass" ro
     <b>${stats[key]}</b><span><i class=${`dot${key === 'open' ? ' hollow' : ''}`} style=${{ background: key === 'visited' ? VISITED_COLOR[theme] : WISH[key]?.color }}></i>${label}</span></button>`)}
 </div>`;
 
-const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['mine', 'list', 'Meine Länder']];
+const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['mine', 'list', 'Meine Länder'], ['flights', 'plane', 'Flüge']];
 
 function App({ store, core }) {
   const mobile = useMobile();
@@ -82,6 +84,10 @@ function App({ store, core }) {
   const canvas = useRef(), globe = useRef(), side = useRef(), detail = useRef();
   const setView = (patch) => patchView((v) => ({ ...v, ...patch }));
   const { theme } = store, entries = store.countries;
+  // Die Flugkarte bleibt sichtbar, wenn das Blatt auf dem Handy zugeht
+  const [flightsOn, setFlightsOn] = useState(false);
+  useEffect(() => { if (tab !== 'map') setFlightsOn(tab === 'flights'); }, [tab]);
+  const flights = useFlights({ core, warnings, store, theme, active: flightsOn, fly: (ll, zoom) => globe.current.flyTo(ll, zoom) });
 
   useEffect(() => {
     store.onError = setToast;
@@ -108,8 +114,8 @@ function App({ store, core }) {
     document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#070C18' : '#DCE9F6';
   }, [theme]);
   useEffect(() => {
-    globe.current.setModel(buildModel({ data: core, warnings, entries, view, theme, selected }));
-  }, [warnings, entries, view, theme, selected]);
+    globe.current.setModel(flights.decorate(buildModel({ data: core, warnings, entries, view, theme, selected })));
+  }, [warnings, entries, view, theme, selected, flights.decorate]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 5000);
@@ -124,7 +130,7 @@ function App({ store, core }) {
   useEffect(() => { if (!selected) side.current?.scrollTo(0, 0); }, [tab]);
 
   const sheet = mobile && (selected || tab !== 'map');
-  const showMonth = (view.mode === 'best' || view.overlays.hazard) && !sheet;
+  const showMonth = (view.mode === 'best' || view.overlays.hazard) && !sheet && !flightsOn;
   useEffect(() => {
     globe.current.setInset(mobile
       ? { left: 0, right: 0, top: 64, bottom: sheet ? innerHeight * 0.56 : showMonth ? 250 : 150 }
@@ -139,8 +145,10 @@ function App({ store, core }) {
 
   const explore = html`<${Explore} view=${view} setView=${setView} theme=${theme} warnings=${warnings} />`;
   const mine = html`<${Mine} data=${core} entries=${entries} store=${store} stats=${stats} filter=${filter} setFilter=${setFilter} onOpen=${open} theme=${theme} />`;
+  const flightPanel = html`<${FlightsPanel} flights=${flights} data=${core} warnings=${warnings} store=${store} view=${view} setView=${setView} onOpen=${open} theme=${theme} notify=${setToast} />`;
+  const panel = { explore, mine, flights: flightPanel }[tab];
   const country = selected && html`<${Country} key=${selected} id=${selected} data=${core} entry=${store.get(selected)} warning=${warnings.countries[selected]} month=${view.month} store=${store} onClose=${() => setSelected(null)} />`;
-  const items = legend(view.mode, theme);
+  const items = flights.legend ?? legend(view.mode, theme);
 
   return html`
     <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globus. Pfeiltasten drehen, Plus und Minus zoomen. Länder findest du über die Suche."></canvas>
@@ -155,7 +163,7 @@ function App({ store, core }) {
 
     ${!mobile && html`<aside class="side glass">
       <nav>${TABS.slice(1).map(([id, , label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => setTab(id)}>${label}</button>`)}</nav>
-      <div class="scroll" ref=${side}>${tab === 'mine' ? mine : explore}</div>
+      <div class="scroll" ref=${side}>${panel}</div>
     </aside>`}
     ${!mobile && selected && html`<aside class="detail glass"><div class="scroll" ref=${detail}>${country}</div></aside>`}
 
@@ -166,16 +174,17 @@ function App({ store, core }) {
     </div>
 
     <div class=${`bottom${selected ? ' shifted' : ''}`}>
-      ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} /></div>`}
+      ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} />
+        ${flightsOn && html`<button class="textbtn" onClick=${() => setFlightsOn(false)}>Flüge ausblenden</button>`}</div>`}
       ${showMonth && html`<${MonthBar} view=${view} setView=${setView} />`}
       ${!mobile && html`<${Summary} stats=${stats} theme=${theme} onPick=${pickSummary} />`}
     </div>
 
     ${mobile && html`
       ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Schließen" onClick=${close}></button>
-        <div class="scroll" ref=${selected ? detail : side}>${country || (tab === 'mine' ? mine : explore)}</div></section>`}
+        <div class="scroll" ref=${selected ? detail : side}>${country || panel}</div></section>`}
       <nav class="tabs glass">${TABS.map(([id, icon, label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${label}</button>`)}</nav>`}
-    ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} />`}
+    ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} note=${flights.note(hover?.id)} />`}
     <div class="toast-area" role="status">${toast && html`<div class="toast">${toast}</div>`}</div>`;
 }
 

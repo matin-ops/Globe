@@ -15,7 +15,7 @@ export const OVERLAYS = [
   { id: 'labels', icon: 'type', label: 'Ländernamen' },
 ];
 
-const DIM = { light: '#D3DFEA', dark: '#26344C' };
+export const DIM = { light: '#D3DFEA', dark: '#26344C' };
 const NO_DATA = { light: '#BCCBD9', dark: '#1C2740' };
 const SEASON = { wish: '#12A370', full: '#D3DA1E', part: '#EDEFA3' };
 
