@@ -23,7 +23,12 @@ Danach http://localhost:8000 öffnen. Tests laufen mit `npm test`.
 | `js/layers.js` | Kartenansichten: Farben, Marker, Legenden |
 | `js/store.js` | Persönliche Daten speichern, sichern, zusammenführen |
 | `js/data.js` | Länderdaten laden, Kategorien, Suche |
-| `js/ui/` | Ansichten, Zielfinder, Meine Länder, Länderprofil, Suche |
+| `js/finder.js` | Zielfinder: Zeitraum, Aufenthaltsdauer, Bewertung |
+| `js/live.js` | Wetter, Wechselkurse und Feiertage abrufen |
+| `js/flights.js` | Flugdaten laden, merken und auswerten: Ziele, Zwischenstopps, Erreichbarkeit |
+| `js/flight-map.js` | Flugbögen und Farben für die Flugkarte |
+| `js/cities.js` | Deutsche Städtenamen |
+| `js/ui/` | Ansichten, Zielfinder, Flüge, Meine Länder, Länderprofil, Suche |
 | `data/countries.json` | Alle Länderangaben, eine Zeile pro Land, von Hand änderbar |
 | `data/profiles.json` | Ort für Wetter und Uhrzeit (`city`, `at`, `tz`), Währung (`cur`), Stecker (`plug`), Notruf (`sos`: Polizei, Rettung, Feuerwehr oder eine Nummer für alles), Merkmale (`has`: 2 = besonders stark, 1 = gut), Kurztext (`top`) |
 | `data/warnings.json` | Reisewarnungen, wird täglich von GitHub Actions erneuert |
@@ -33,12 +38,12 @@ Danach http://localhost:8000 öffnen. Tests laufen mit `npm test`.
 Jedes Kriterium in `CRITERIA` (`js/finder.js`) liefert einen Wert von 0 bis 1, die Punkte sind der gewichtete Durchschnitt mal 100.
 
 - **Kosten:** Budgetstufe. **Wetter und Reisezeit:** Anteil der passenden Monate, bei Ländern mit Regionen zählt die beste Region. **Internet:** 10 Mbit/s = 0, 250 Mbit/s = 1, ohne Angabe 0. **Sicherheit:** Reisewarnungen, Abzug in der Saison von Naturgefahren. **Interessen:** Merkmale aus `data/profiles.json`.
-- **Erreichbarkeit per Flug** ist vorbereitet: `rank()` nimmt `flights[id] = { value, text, short }` entgegen. Ohne diese Werte zählt das Kriterium nicht mit.
+- **Flug:** reine Flugzeit ab der Basis, ein Stopp zählt wie 2,5 Stunden mehr. Zählt erst mit, wenn Flugdaten geladen sind und eine Basis gewählt ist.
 - Länder mit voller Reisewarnung und „Kein Interesse“ fehlen in der Liste. Fehlen bei der Aufenthaltsdauer höchstens drei Tage, gilt sie als knapp.
 
 ## Persönliche Daten
 
-Markierungen und Notizen liegen nur im Browser des jeweiligen Geräts, nicht in diesem Repository. Über Export und Import lassen sie sich übertragen. Beim Import gilt pro Land die neuere Änderung.
+Markierungen, Notizen und die aktuelle Basis liegen nur im Browser des jeweiligen Geräts, nicht in diesem Repository. Über Export und Import lassen sie sich übertragen. Beim Import gilt pro Land die neuere Änderung.
 
 ## Datenstand
 
@@ -48,6 +53,21 @@ Markierungen und Notizen liegen nur im Browser des jeweiligen Geräts, nicht in 
 - **Wetter:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, nur nicht kommerziell). **Wechselkurse:** [Frankfurter](https://frankfurter.dev/). **Feiertage:** [Nager.Date](https://date.nager.at/), dort fehlen gut 30 Länder, z. B. Thailand, Malaysia und Indien. Die Quellen werden im Browser direkt abgefragt und zwischengespeichert.
 - **Stecker, Notruf, Merkmale:** von Hand gepflegte Richtwerte, unsichere Notrufnummern bleiben leer.
 - **Internet, Temperaturen:** aus der ersten Version der App übernommen. Fehlende Temperaturen werden nach Breitengrad geschätzt und sind so gekennzeichnet.
+
+## Flugdaten
+
+Quelle ist [airline-route-data](https://github.com/Jonty/airline-route-data), unregelmäßig erneuert. Der Datensatz nennt keine Lizenz und liegt deshalb **nicht** in diesem Repository, auch nicht gekürzt. Die App lädt ihn erst auf Knopfdruck direkt von dort (etwa 1,5 MB), verkleinert ihn und merkt ihn sich im Browser (Cache API). Strecken ohne Airline oder mit unmöglicher Flugzeit fallen weg. Die Tests nutzen erfundene Daten.
+
+Erreichbarkeit für andere Ansichten:
+
+```js
+const net = await savedFlights(); // null, solange nichts geladen wurde
+const place = net && findPlace(net, store.base); // null ohne Basis
+reachCountry(net, place, 'JP', { avoid }); // { min, stops: 0 | 1, path: ['FRA', 'HND'] } oder null
+reachability(net, place, { avoid }); // dasselbe für alle Länder auf einmal
+```
+
+`avoid(a2)` schließt Länder als Zwischenstopp aus, z. B. bei Reisewarnung. `min` ist reine Flugzeit in Minuten.
 
 ## Lizenzen der verwendeten Bausteine
 

@@ -32,6 +32,11 @@ function cleanCountries(raw) {
   return out;
 }
 
+// Aktueller Wohnort für die Flüge: „@BKK“ = ganze Stadt, „DMK“ = einzelner Flughafen
+function cleanBase(raw) {
+  return /^@?[A-Z0-9]{3}$/.test(raw?.place) ? { place: raw.place, t: Number.isFinite(raw.t) ? raw.t : 0 } : null;
+}
+
 export function fromOldStatus(old) {
   const out = {};
   for (const [id, wish] of Object.entries(old ?? {})) if (WISHES.includes(wish)) out[id] = { wish, t: 1 };
@@ -56,7 +61,7 @@ function cleanProfiles(raw) {
   const out = {};
   for (const [id, p] of Object.entries(raw ?? {})) {
     if (!/^[\w-]{1,40}$/.test(id) || !p) continue;
-    out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries) };
+    out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), base: cleanBase(p.base) };
     if (p.finder) out[id].finder = cleanFinder(p.finder);
   }
   return out;
@@ -102,12 +107,17 @@ export class Store {
     this.profiles[this.active] = { ...this.profiles[this.active], finder: cleanFinder({ ...this.finder, ...patch, t: Date.now() }) };
     this.save();
   }
+  get base() { return this.profiles[this.active].base?.place ?? null; }
+  setBase(place) {
+    this.profiles[this.active] = { ...this.profiles[this.active], base: cleanBase({ place, t: Date.now() }) };
+    this.save();
+  }
   setTheme(theme) { this.theme = theme; this.save(); }
   importBackup(text) {
     const incoming = parseBackup(text);
     for (const [id, p] of Object.entries(incoming)) {
       const mine = this.profiles[id];
-      this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries) } : p;
+      this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
       if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
     }
     this.save();

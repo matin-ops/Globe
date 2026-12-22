@@ -110,8 +110,7 @@ export const CRITERIA = [
       };
     },
   },
-  // Platz für Etappe 3: rank() bekommt dann flights[id] = { value: 0 bis 1, text, short }.
-  // Solange nichts übergeben wird, zählt das Kriterium nicht mit und die Oberfläche zeigt keinen Wert.
+  // Kommt fertig bewertet aus flightRatings() in js/flights.js. Ohne Flugdaten oder Basis zählt es nicht mit.
   { id: 'flight', label: 'Erreichbarkeit per Flug', rate: ({ flight }) => flight ?? null },
 ];
 

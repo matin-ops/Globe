@@ -9,6 +9,7 @@ import { Country } from './ui/country.js';
 import { Search } from './ui/search.js';
 import { Finder, useFinder } from './ui/finder.js';
 import { finderLegend, highlight } from './finder.js';
+import { FlightsPanel, useFlights } from './ui/flights.js';
 import { Icon, Legend } from './ui/bits.js';
 
 const mobileQuery = matchMedia('(max-width: 860px)');
@@ -23,7 +24,7 @@ function useMobile() {
   return mobile;
 }
 
-function Tooltip({ hover, data, warnings, view, hit }) {
+function Tooltip({ hover, data, warnings, view, hit, note }) {
   if (!hover) return null;
   const c = data.countries[hover.id];
   if (!c) return null;
@@ -31,6 +32,7 @@ function Tooltip({ hover, data, warnings, view, hit }) {
   return html`<div class=${`tip${hover.y < 110 ? ' below' : ''}`} style=${{ left: `${hover.x}px`, top: `${hover.y}px` }}>
     <b>${c.name}</b><span>${visaText(c)}</span>
     ${hit && html`<span>Platz ${hit.place} · ${hit.score} Punkte</span>`}
+    ${note && html`<span>${note}</span>`}
     ${view.mode === 'best' && !hit && html`<span>Ø ${t.value} °C im ${MONTHS[view.month]}${t.estimated ? ' (geschätzt)' : ''}</span>`}
     ${level > 0 && html`<span class="warn">${level === 2 ? 'Reisewarnung' : 'Teilreisewarnung'}</span>`}
   </div>`;
@@ -70,7 +72,7 @@ const Summary = ({ stats, theme, onPick }) => html`<div class="summary glass" ro
     <b>${stats[key]}</b><span><i class=${`dot${key === 'open' ? ' hollow' : ''}`} style=${{ background: key === 'visited' ? VISITED_COLOR[theme] : WISH[key]?.color }}></i>${label}</span></button>`)}
 </div>`;
 
-const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['finder', 'finder', 'Zielfinder'], ['mine', 'list', 'Meine Länder']];
+const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['finder', 'finder', 'Zielfinder'], ['flights', 'plane', 'Flüge'], ['mine', 'list', 'Meine Länder', 'Länder']];
 
 function App({ store, core }) {
   const mobile = useMobile();
@@ -78,9 +80,6 @@ function App({ store, core }) {
   const [warnings, setWarnings] = useState(core.warnings);
   const [view, patchView] = useState({ mode: 'mine', month: new Date().getMonth(), overlays: { warn: false, hazard: false, labels: false } });
   const [tab, setTab] = useState(mobile ? 'map' : 'explore');
-  // Bleibt auf dem Handy an, wenn das Blatt zugeht, damit die Treffer auf dem Globus zu sehen sind
-  const [finding, setFinding] = useState(false);
-  const { period, result } = useFinder({ data: core, warnings, entries: store.countries, settings: store.finder, active: finding });
   const [filter, setFilter] = useState('visited');
   const [selected, setSelected] = useState(null);
   const [hover, setHover] = useState(null);
@@ -88,6 +87,12 @@ function App({ store, core }) {
   const canvas = useRef(), globe = useRef(), side = useRef(), detail = useRef();
   const setView = (patch) => patchView((v) => ({ ...v, ...patch }));
   const { theme } = store, entries = store.countries;
+  // Zielfinder und Flugkarte bleiben auf dem Globus sichtbar, wenn das Blatt auf dem Handy zugeht
+  const [special, setSpecial] = useState(null);
+  useEffect(() => { if (tab !== 'map') setSpecial(['finder', 'flights'].includes(tab) ? tab : null); }, [tab]);
+  const finding = special === 'finder';
+  const flights = useFlights({ core, warnings, store, theme, active: special === 'flights', needed: !!special, fly: (ll, zoom) => globe.current.flyTo(ll, zoom) });
+  const { period, result } = useFinder({ data: core, warnings, entries, settings: store.finder, active: finding, net: flights.load.net, place: flights.place });
 
   useEffect(() => {
     store.onError = setToast;
@@ -114,10 +119,10 @@ function App({ store, core }) {
     document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#070C18' : '#DCE9F6';
   }, [theme]);
   useEffect(() => {
-    if (!finding) return globe.current.setModel(buildModel({ data: core, warnings, entries, view, theme, selected }));
+    if (!finding) return globe.current.setModel(flights.decorate(buildModel({ data: core, warnings, entries, view, theme, selected })));
     const model = buildModel({ data: core, warnings, entries, view: { ...view, mode: 'mine', month: period.from }, theme, selected });
     globe.current.setModel(highlight(model, result.items));
-  }, [warnings, entries, view, theme, selected, finding, result]);
+  }, [warnings, entries, view, theme, selected, finding, result, flights.decorate]);
   // Neuer Platz 1: kurz warten, damit der Globus beim Schieben der Regler ruhig bleibt
   const first = finding ? result.items[0] : null;
   useEffect(() => {
@@ -125,7 +130,6 @@ function App({ store, core }) {
     const timer = setTimeout(() => globe.current.flyTo(first.season.regions[0]?.ll ?? first.c.ll), 400);
     return () => clearTimeout(timer);
   }, [first?.id]);
-  useEffect(() => { if (tab !== 'map') setFinding(tab === 'finder'); }, [tab]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 5000);
@@ -140,11 +144,11 @@ function App({ store, core }) {
   useEffect(() => { if (!selected) side.current?.scrollTo(0, 0); }, [tab]);
 
   const sheet = mobile && (selected || tab !== 'map');
-  const showMonth = (view.mode === 'best' || view.overlays.hazard) && !sheet && !finding;
+  const showMonth = (view.mode === 'best' || view.overlays.hazard) && !sheet && !special;
   useEffect(() => {
     globe.current.setInset(mobile
       ? { left: 0, right: 0, top: 64, bottom: sheet ? innerHeight * 0.56 : showMonth ? 250 : 150 }
-      : { left: 316, right: selected ? 392 : 64, top: 76, bottom: showMonth ? 176 : 84 });
+      : { left: 356, right: selected ? 392 : 64, top: 76, bottom: showMonth ? 176 : 84 });
   }, [mobile, sheet, selected, showMonth]);
 
   const stats = useMemo(() => statistics(core.countries, entries), [entries]);
@@ -155,10 +159,11 @@ function App({ store, core }) {
 
   const explore = html`<${Explore} view=${view} setView=${setView} theme=${theme} warnings=${warnings} />`;
   const mine = html`<${Mine} data=${core} entries=${entries} store=${store} stats=${stats} filter=${filter} setFilter=${setFilter} onOpen=${open} theme=${theme} />`;
-  const finder = html`<${Finder} store=${store} period=${period} result=${result} entries=${entries} onOpen=${open} />`;
-  const panel = { explore, mine, finder }[tab];
+  const finder = html`<${Finder} store=${store} period=${period} result=${result} entries=${entries} flightFrom=${flights.place?.name} onFlights=${() => setTab('flights')} onOpen=${open} />`;
+  const flightPanel = html`<${FlightsPanel} flights=${flights} data=${core} warnings=${warnings} store=${store} view=${view} setView=${setView} onOpen=${open} theme=${theme} notify=${setToast} />`;
+  const panel = { explore, mine, finder, flights: flightPanel }[tab];
   const country = selected && html`<${Country} key=${selected} id=${selected} data=${core} entry=${store.get(selected)} warning=${warnings.countries[selected]} month=${view.month} finding=${finding && { period, result }} store=${store} onClose=${() => setSelected(null)} />`;
-  const items = finding ? finderLegend(theme) : legend(view.mode, theme);
+  const items = finding ? finderLegend(theme) : flights.legend ?? legend(view.mode, theme);
 
   return html`
     <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globus. Pfeiltasten drehen, Plus und Minus zoomen. Länder findest du über die Suche."></canvas>
@@ -184,7 +189,8 @@ function App({ store, core }) {
     </div>
 
     <div class=${`bottom${selected ? ' shifted' : ''}`}>
-      ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} /></div>`}
+      ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} />
+        ${special && html`<button class="textbtn" onClick=${() => setSpecial(null)}>${finding ? 'Zielfinder' : 'Flüge'} ausblenden</button>`}</div>`}
       ${showMonth && html`<${MonthBar} view=${view} setView=${setView} />`}
       ${!mobile && html`<${Summary} stats=${stats} theme=${theme} onPick=${pickSummary} />`}
     </div>
@@ -192,8 +198,8 @@ function App({ store, core }) {
     ${mobile && html`
       ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Schließen" onClick=${close}></button>
         <div class="scroll" ref=${selected ? detail : side}>${country || panel}</div></section>`}
-      <nav class="tabs glass">${TABS.map(([id, icon, label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${label}</button>`)}</nav>`}
-    ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} hit=${finding && result.items.find((x) => x.id === hover?.id)} />`}
+      <nav class="tabs glass">${TABS.map(([id, icon, label, short]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${short ?? label}</button>`)}</nav>`}
+    ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} hit=${finding && result.items.find((x) => x.id === hover?.id)} note=${flights.note(hover?.id)} />`}
     <div class="toast-area" role="status">${toast && html`<div class="toast">${toast}</div>`}</div>`;
 }
 

@@ -23,8 +23,8 @@
 .hits li + li { border-top: 1px solid var(--line); }
 .hit { display: flex; gap: 10px; width: 100%; padding: 12px 8px; border-radius: 14px; }
 .hit:hover { background: var(--fill); }
-.place { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; background: var(--fill-2); }
-.hits li:nth-child(-n+10) .place { background: var(--accent); color: var(--on-accent); }
+.hit-no { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; background: var(--fill-2); }
+.hits li:nth-child(-n+10) .hit-no { background: var(--accent); color: var(--on-accent); }
 .hit-main { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 13px; }
 .hit-name { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.25; }
 .hit-name b { flex: 1; min-width: 0; font-weight: 700; }
@@ -40,8 +40,8 @@
 .stay.unknown, .stay.close { color: var(--caution); }
 [data-theme=dark] .stay.ok { color: #6FDDB0; }
 .mine-tag { font-size: 12px; color: var(--soft); }
-.more { width: 100%; min-height: 44px; margin: 6px 0; border-radius: 14px; background: var(--fill); text-align: center; font-weight: 700; }
-.more:hover { background: var(--fill-2); }
+.show-more { width: 100%; min-height: 44px; margin: 6px 0; border-radius: 14px; background: var(--fill); text-align: center; font-weight: 700; }
+.show-more:hover { background: var(--fill-2); }
 
 /* Einordnung im Länderprofil */
 .fit { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--fill); font-size: 13px; }

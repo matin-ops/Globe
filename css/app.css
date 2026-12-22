@@ -59,12 +59,12 @@ small { display: block; font-size: 12px; color: var(--soft); font-weight: 400; }
 
 /* Seitenleisten */
 .side, .detail { position: fixed; z-index: 4; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
-.side { left: 20px; top: 76px; bottom: 20px; width: 296px; }
+.side { left: 20px; top: 76px; bottom: 20px; width: 336px; }
 .detail { right: 20px; top: 76px; bottom: 20px; width: 356px; animation: slide .28s cubic-bezier(.2, .8, .3, 1); }
 @keyframes slide { from { opacity: 0; transform: translateX(24px); } }
 .scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px; flex: 1; scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent; }
 .side nav { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 4px; margin: 12px 12px 0; padding: 4px; border-radius: 16px; background: var(--fill); }
-.side nav button { padding: 9px 4px; font-size: 13px; border-radius: 12px; text-align: center; color: var(--soft); }
+.side nav button { padding: 9px 4px; font-size: 13px; white-space: nowrap; border-radius: 12px; text-align: center; color: var(--soft); }
 .side nav button[aria-pressed=true] { background: var(--solid); color: var(--fg); font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
 h2 { font-size: 13px; font-weight: 700; margin: 20px 0 8px; }
 .scroll > h2:first-child { margin-top: 0; }
@@ -154,7 +154,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .zoom { position: fixed; z-index: 3; right: 20px; top: 50%; transform: translateY(-50%); border-radius: 22px; display: grid; overflow: hidden; transition: right .28s; }
 .zoom.shifted { right: 392px; }
 .zoom button { width: 44px; height: 44px; display: grid; place-items: center; }
-.bottom { position: fixed; z-index: 3; left: 316px; right: 64px; bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; transition: right .28s; }
+.bottom { position: fixed; z-index: 3; left: 356px; right: 64px; bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; transition: right .28s; }
 .bottom.shifted { right: 392px; }
 .bottom > * { pointer-events: auto; max-width: 100%; }
 .summary { display: flex; border-radius: 20px; padding: 5px; }

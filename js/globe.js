@@ -41,6 +41,19 @@ function prepare(topology) {
   return polys;
 }
 
+// Flugbogen als Punkte im Raum auf dem Großkreis, in der Mitte leicht angehoben
+function arcCurve([lon1, lat1], [lon2, lat2]) {
+  const vec = (lon, lat) => [Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG)];
+  const a = vec(lon1, lat1), b = vec(lon2, lat2), angle = Math.max(1e-6, geoDistance([lon1, lat1], [lon2, lat2]));
+  const n = Math.max(12, Math.min(64, Math.ceil(angle / 0.04))), lift = Math.min(0.24, angle * 0.17);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, s = Math.sin(angle), up = 1 + lift * 4 * t * (1 - t);
+    const p = (Math.sin((1 - t) * angle) / s) * up, q = (Math.sin(t * angle) / s) * up;
+    return [0, 1, 2].map((k) => a[k] * p + b[k] * q);
+  });
+}
+const ARC_MS = 650; // so lange wachsen neue Flugbögen einmalig heraus
+
 export class Globe {
   constructor(canvas, { onHover, onSelect }) {
     this.canvas = canvas;
@@ -81,7 +94,18 @@ export class Globe {
     this.coarse = this.coarse.concat(this.fine.filter((p) => p.id && !known.has(p.id)));
     this.redraw();
   }
-  setModel(model) { this.model = model; this.redraw(); }
+  setModel(model) {
+    const key = JSON.stringify((model.arcs ?? []).map((a) => [a.from, a.to]));
+    if (key !== this.arcKey) {
+      this.arcKey = key; this.arcStart = performance.now();
+      this.curves = (model.arcs ?? []).map((a) => arcCurve(a.from, a.to));
+    }
+    this.model = model; this.redraw();
+  }
+  arcGrowth() {
+    if (!this.curves?.length || this.reducedMotion.matches) return 1;
+    return 1 - (1 - Math.min(1, Math.max(0, performance.now() - this.arcStart) / ARC_MS)) ** 3;
+  }
 
   // Platz, den Bedienfelder am Rand belegen. Der Globus rückt weich in die freie Fläche.
   setInset(next) {
@@ -103,20 +127,23 @@ export class Globe {
     this.redraw();
   }
 
-  redraw() { this.frame ??= requestAnimationFrame(this.tick); }
+  redraw() { this.dirty = true; this.frame ??= requestAnimationFrame(this.tick); }
 
   tick = (now) => {
     this.frame = null;
     if (!this.w) return;
+    // Wachsen nur die Flugbögen, reicht das gemerkte Grundbild
+    if (!this.dirty && this.base) { this.repaintTop(); this.growArcs(); return; }
+    this.dirty = false;
     let moving = this.pointers.size > 0 && this.dragged;
     if (this.insetAnim) {
       const { t0, from, to } = this.insetAnim;
-      const t = Math.min(1, (now - t0) / (this.reducedMotion.matches ? 1 : 380)), e = 1 - (1 - t) ** 3;
+      const t = Math.max(0, Math.min(1, (now - t0) / (this.reducedMotion.matches ? 1 : 380))), e = 1 - (1 - t) ** 3;
       for (const k in to) this.inset[k] = from[k] + (to[k] - from[k]) * e;
       if (t < 1) moving = true; else this.insetAnim = null;
     }
     if (this.flight) {
-      const a = this.flight, t = Math.min(1, (now - a.t0) / a.ms);
+      const a = this.flight, t = Math.max(0, Math.min(1, (now - a.t0) / a.ms)); // der Zeitstempel kann knapp vor t0 liegen
       const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       this.rotation = [a.r0[0] + (a.r1[0] - a.r0[0]) * e, a.r0[1] + (a.r1[1] - a.r0[1]) * e];
       this.zoom = a.z0 * (a.z1 / a.z0) ** e;
@@ -128,8 +155,9 @@ export class Globe {
     }
     if (now - (this.wheelAt ?? -1e9) < 160) moving = true;
     this.draw(moving);
-    if (moving) this.redraw();
+    if (moving) this.redraw(); else this.growArcs();
   };
+  growArcs() { if (this.arcGrowth() < 1) this.frame ??= requestAnimationFrame(this.tick); }
 
   rotate(dLon, dLat) {
     this.rotation = [this.rotation[0] + dLon, Math.max(-88, Math.min(88, this.rotation[1] + dLat))];
@@ -212,6 +240,12 @@ export class Globe {
     this.drawTop(moving);
   }
 
+  repaintTop() {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+    this.ctx.drawImage(this.base, 0, 0, this.w, this.h);
+    this.drawTop(false);
+  }
+
   // Hervorhebungen, Marker und Beschriftungen über dem Grundbild
   drawTop(moving) {
     const { ctx, model } = this, T = THEMES[model.theme], { polys, shape } = this.shown;
@@ -222,7 +256,35 @@ export class Globe {
       if (model.theme === 'dark') { ctx.shadowColor = '#DCE22A'; ctx.shadowBlur = 14; }
       ctx.strokeStyle = T.select; ctx.lineWidth = 2; ctx.stroke(outline(model.selected)); ctx.restore();
     }
+    if (model.arcs?.length) this.drawArcs(moving);
     this.drawMarkers(T, moving);
+  }
+
+  drawArcs(moving) {
+    const { ctx, model, cx, cy, radius: r } = this, grow = this.arcGrowth();
+    const [lon, lat] = this.center.map((v) => v * DEG), sinA = Math.sin(lon), cosA = Math.cos(lon), sinB = Math.sin(lat), cosB = Math.cos(lat);
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    model.arcs.forEach((arc, i) => {
+      const curve = this.curves[i], end = grow * (curve.length - 1), step = moving ? 2 : 1;
+      ctx.beginPath();
+      let pen = false;
+      const add = ([x, y, z]) => {
+        const side = y * cosA - x * sinA, front = x * cosA + y * sinA;
+        const up = z * cosB - front * sinB, depth = z * sinB + front * cosB;
+        if (depth < 0 && Math.hypot(side, up) < 1) { pen = false; return; } // hinter der Kugel
+        if (pen) ctx.lineTo(cx + side * r, cy - up * r); else ctx.moveTo(cx + side * r, cy - up * r);
+        pen = true;
+      };
+      for (let k = 0; k < end; k += step) add(curve[k]);
+      const last = Math.floor(end), rest = end - last, p = curve[last], q = curve[Math.min(last + 1, curve.length - 1)];
+      add(p.map((v, k) => v + (q[k] - v) * rest));
+      ctx.globalAlpha = arc.faint ? 0.3 : 1;
+      ctx.setLineDash(arc.dashed ? [2, 7] : []);
+      if (!moving && !arc.faint) { ctx.strokeStyle = 'rgba(8,20,40,.35)'; ctx.lineWidth = (arc.width ?? 2) + 2; ctx.stroke(); }
+      ctx.strokeStyle = arc.color; ctx.lineWidth = arc.width ?? 2; ctx.stroke();
+    });
+    ctx.restore();
   }
 
   drawMarkers(T, moving) {
@@ -235,11 +297,12 @@ export class Globe {
     const text = (str, x, y, size, weight, force) => {
       ctx.font = `${weight} ${size}px ${FONT}`;
       const w = ctx.measureText(str).width / 2 + 3, box = [x - w, y - size * 0.7, x + w, y + size * 0.7];
-      if (!force && taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+      if (!force && taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return false;
       taken.push(box);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.strokeStyle = T.halo2; ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y);
       ctx.fillStyle = T.text; ctx.fillText(str, x, y);
+      return true;
     };
 
     for (const id in this.countries) {
@@ -265,6 +328,15 @@ export class Globe {
     }
     for (const [name, x, y] of names) text(name, x, y, 11, 700, false);
     for (const { p } of pins) taken.push([p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11]);
+    // Orte wie Start, Ziel und Zwischenstopps. Erst alle Punkte, dann die Namen über oder unter dem Punkt.
+    const places = (model.places ?? []).map((o) => [o, this.screen(o.ll)]).filter(([, p]) => p);
+    for (const [o, p] of [...places].reverse()) {
+      dot(p[0], p[1], o.main ? 6.5 : 4, o.color, o.ring ?? '#fff', o.main ? 2.5 : 1.5);
+    }
+    if (!moving) for (const [o, p] of places) {
+      const size = o.main ? 13 : 11.5, gap = o.main ? 17 : 13;
+      if (o.label && !text(o.label, p[0], p[1] - gap, size, 700, false)) text(o.label, p[0], p[1] + gap + 1, size, 700, o.main);
+    }
     for (const id in model.badges) {
       const c = this.countries[id], p = c && this.screen(c.ll);
       if (!p) continue;
@@ -328,9 +400,7 @@ export class Globe {
       this.hover = id;
       this.canvas.style.cursor = id ? 'pointer' : 'grab';
       if (this.base && !this.frame) {
-        this.ctx.clearRect(0, 0, this.w, this.h);
-        this.ctx.drawImage(this.base, 0, 0, this.w, this.h);
-        this.drawTop(false);
+        this.repaintTop();
       }
     }
     this.onHover(id, x, y);
