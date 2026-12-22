@@ -1,0 +1,95 @@
+// Übersetzt die gewählte Kartenansicht in Farben, Marker und Legende für den Globus.
+import { WISH, VISITED_COLOR, BUDGET, VISA, SPEED, speedClass, regionColor, seasonFit } from './data.js';
+
+export const MODES = [
+  { id: 'mine', icon: 'flag', label: 'Meine Länder', hint: 'Besucht, Wünsche, offen' },
+  { id: 'best', icon: 'sun', label: 'Beste Reisezeit', hint: 'Wo passt der Monat?' },
+  { id: 'budget', icon: 'coins', label: 'Budget', hint: 'Kosten vor Ort' },
+  { id: 'wifi', icon: 'wifi', label: 'Internet', hint: 'Festnetz-Tempo' },
+  { id: 'visa', icon: 'passport', label: 'Visum', hint: 'Mit deutschem Pass' },
+  { id: 'regions', icon: 'map', label: 'Weltregionen', hint: 'Geografische Zonen' },
+];
+export const OVERLAYS = [
+  { id: 'warn', icon: 'alert', label: 'Reisewarnungen' },
+  { id: 'hazard', icon: 'wind', label: 'Naturgefahren' },
+  { id: 'labels', icon: 'type', label: 'Ländernamen' },
+];
+
+const DIM = { light: '#D3DFEA', dark: '#26344C' };
+const NO_DATA = { light: '#BCCBD9', dark: '#1C2740' };
+const SEASON = { wish: '#12A370', full: '#D3DA1E', part: '#EDEFA3' };
+
+const FILLS = {
+  mine: ({ entry, theme }) => (entry?.visited ? VISITED_COLOR[theme] : WISH[entry?.wish]?.color),
+  best: ({ c, entry, theme, month, warning }) => {
+    const fit = seasonFit(c, month);
+    if (!c.months) return NO_DATA[theme];
+    if (!fit || warning === 2 || entry?.wish === 'no') return DIM[theme];
+    return entry?.wish === 'want' ? SEASON.wish : fit === 2 ? SEASON.full : SEASON.part;
+  },
+  budget: ({ c, theme }) => (c.budget == null ? NO_DATA[theme] : BUDGET[c.budget].color),
+  wifi: ({ c, theme }) => (c.speed == null ? NO_DATA[theme] : speedClass(c.speed).color),
+  visa: ({ c, theme }) => (c.visa ? VISA[c.visa[0]].color : c.a2 === 'DE' ? VISA.eu.color : NO_DATA[theme]),
+  regions: ({ c, theme, meta }) => (c.region == null ? NO_DATA[theme] : regionColor(meta.regions[c.region].hue, theme)),
+};
+
+export function legend(mode, theme) {
+  const none = { color: NO_DATA[theme], label: 'Keine Angabe' };
+  return {
+    mine: [
+      { color: VISITED_COLOR[theme], label: 'Besucht' },
+      ...Object.values(WISH).map((w) => ({ color: w.color, label: w.short })),
+    ],
+    best: [
+      { color: SEASON.wish, label: 'Passt, auf deiner Wunschliste' },
+      { color: SEASON.full, label: 'Ideale Zeit' },
+      { color: SEASON.part, label: 'Ideal in einem Teil des Landes' },
+      { color: DIM[theme], label: 'Andere Monate besser' },
+    ],
+    budget: [...BUDGET.map((b) => ({ color: b.color, label: `${b.sign} ${b.label}` })), none],
+    wifi: [...SPEED.map((s) => ({ color: s.color, label: s.label })), none],
+    visa: [...Object.values(VISA), none],
+    regions: [],
+  }[mode];
+}
+
+export function buildModel({ data, warnings, entries, view, theme, selected }) {
+  const { countries, meta } = data;
+  const { mode, month, overlays } = view;
+  const colors = {}, badges = {};
+  for (const id in countries) {
+    const c = countries[id], warning = warnings.countries[id]?.[0] ?? 0;
+    colors[id] = FILLS[mode]({ c, entry: entries[id], theme, month, warning, meta });
+    const list = [];
+    if (overlays.warn && warning) list.push(warning === 2 ? 'warn' : 'partial');
+    if (overlays.hazard && c.hazards?.some((h) => h.m.includes(month))) list.push('hazard');
+    if (list.length) badges[id] = list;
+  }
+  const marks = [];
+  for (const id in countries) {
+    const chosen = id === selected;
+    if (!countries[id].sub || !(chosen || mode === 'best')) continue;
+    for (const r of countries[id].sub) {
+      const on = r.m.includes(month);
+      if (chosen || on) marks.push({ ll: r.ll, on, name: chosen ? r.n : null });
+    }
+  }
+  const regions = mode === 'regions' ? regionAnchors(data) : [];
+  return { fill: (id) => colors[id], badges, marks, regions, labels: overlays.labels, selected, theme };
+}
+
+const anchors = new WeakMap();
+function regionAnchors({ countries, meta }) {
+  if (!anchors.has(meta)) {
+    const sums = meta.regions.map(() => [0, 0, 0]);
+    for (const c of Object.values(countries)) {
+      if (c.region == null) continue;
+      const [lon, lat] = c.ll.map((v) => (v * Math.PI) / 180), w = Math.sqrt(c.area) + 0.005, s = sums[c.region];
+      s[0] += w * Math.cos(lat) * Math.cos(lon); s[1] += w * Math.cos(lat) * Math.sin(lon); s[2] += w * Math.sin(lat);
+    }
+    anchors.set(meta, sums.map(([x, y, z], i) => ({
+      name: meta.regions[i].name, ll: [Math.atan2(y, x), Math.atan2(z, Math.hypot(x, y))].map((v) => (v * 180) / Math.PI),
+    })));
+  }
+  return anchors.get(meta);
+}

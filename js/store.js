@@ -1,0 +1,117 @@
+// Persönliche Daten: Wünsche, besuchte Länder, Notizen. Liegen nur in diesem Browser.
+const KEY = 'globus-v2';
+const OLD_STATUS = 'globus-status-v1'; // Format der ersten Version, bleibt als Sicherung unangetastet
+const OLD_THEME = 'globus-theme-v1';
+
+export const WISHES = ['want', 'neutral', 'no'];
+export const emptyEntry = () => ({ wish: null, visited: false, years: [], note: '', t: 0 });
+
+// Nimmt nur gültige Werte an, egal ob aus dem Speicher oder aus einer importierten Datei.
+function cleanEntry(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const thisYear = new Date().getFullYear();
+  const years = Array.isArray(raw.years) ? raw.years.filter((y) => Number.isInteger(y) && y >= 1900 && y <= thisYear) : [];
+  return {
+    wish: WISHES.includes(raw.wish) ? raw.wish : null,
+    visited: raw.visited === true || years.length > 0,
+    years: [...new Set(years)].sort((a, b) => b - a),
+    note: typeof raw.note === 'string' ? raw.note.slice(0, 5000) : '',
+    t: Number.isFinite(raw.t) ? raw.t : 0,
+  };
+}
+
+function cleanCountries(raw) {
+  const out = {};
+  for (const [id, value] of Object.entries(raw ?? {})) {
+    const entry = /^\d{1,3}$/.test(id) && cleanEntry(value);
+    if (entry) out[id.padStart(3, '0')] = entry;
+  }
+  return out;
+}
+
+export function fromOldStatus(old) {
+  const out = {};
+  for (const [id, wish] of Object.entries(old ?? {})) if (WISHES.includes(wish)) out[id] = { wish, t: 1 };
+  return cleanCountries(out);
+}
+
+// Führt zwei Stände zusammen. Pro Land gewinnt die jüngere Änderung.
+export function mergeCountries(mine, other) {
+  const out = { ...mine };
+  for (const id in other) if (!out[id] || other[id].t > out[id].t) out[id] = other[id];
+  return out;
+}
+
+export function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('Das ist keine gültige Sicherungsdatei.'); }
+  if (data?.app !== 'mein-globus' || !data.profiles) throw new Error('Diese Datei stammt nicht aus „mein globus“.');
+  return cleanProfiles(data.profiles);
+}
+
+function cleanProfiles(raw) {
+  const out = {};
+  for (const [id, p] of Object.entries(raw ?? {})) {
+    if (!/^[\w-]{1,40}$/.test(id) || !p) continue;
+    out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries) };
+  }
+  return out;
+}
+
+export class Store {
+  constructor(storage, { onError = () => {} } = {}) {
+    this.storage = storage;
+    this.onError = onError;
+    this.listeners = new Set();
+    this.load();
+  }
+  read(key) { try { return this.storage.getItem(key); } catch { return null; } }
+  load() {
+    let saved = null;
+    try { saved = JSON.parse(this.read(KEY)); } catch { /* unlesbar: wie leer behandeln */ }
+    if (saved?.profiles) {
+      this.profiles = cleanProfiles(saved.profiles);
+      this.active = saved.active;
+      this.theme = saved.theme;
+    } else {
+      let old = null;
+      try { old = JSON.parse(this.read(OLD_STATUS)); } catch { /* keine alten Daten */ }
+      this.profiles = { ich: { name: 'Ich', countries: fromOldStatus(old) } };
+      this.theme = this.read(OLD_THEME);
+    }
+    if (!Object.keys(this.profiles).length) this.profiles = { ich: { name: 'Ich', countries: {} } };
+    if (!this.profiles[this.active]) this.active = Object.keys(this.profiles)[0];
+    if (this.theme !== 'dark') this.theme = 'light';
+  }
+  get countries() { return this.profiles[this.active].countries; }
+  get(id) { return this.countries[id] ?? emptyEntry(); }
+
+  update(id, patch) {
+    const entry = cleanEntry({ ...this.get(id), ...patch, t: Date.now() });
+    if (patch.visited === false) { entry.visited = false; entry.years = []; }
+    this.profiles[this.active] = { ...this.profiles[this.active], countries: { ...this.countries, [id]: entry } };
+    this.save();
+  }
+  setTheme(theme) { this.theme = theme; this.save(); }
+  importBackup(text) {
+    const incoming = parseBackup(text);
+    for (const [id, p] of Object.entries(incoming)) {
+      const mine = this.profiles[id];
+      this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries) } : p;
+    }
+    this.save();
+  }
+  exportBackup() {
+    return JSON.stringify({ app: 'mein-globus', v: 2, exported: new Date().toISOString(), profiles: this.profiles }, null, 1);
+  }
+  save() {
+    try {
+      this.storage.setItem(KEY, JSON.stringify({ v: 2, active: this.active, theme: this.theme, profiles: this.profiles }));
+    } catch { this.onError('Speichern nicht möglich. Bitte sichere deine Daten über „Export“.'); }
+    this.emit();
+  }
+  subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  emit() { for (const fn of this.listeners) fn(); }
+  // Änderungen aus einem zweiten Tab übernehmen
+  syncFrom(event) { if (event.key === KEY) { this.load(); this.emit(); } }
+}

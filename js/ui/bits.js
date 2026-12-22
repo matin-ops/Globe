@@ -1,0 +1,34 @@
+// Kleine, mehrfach genutzte Bausteine der Oberfläche
+import { html } from '../../vendor/preact.js';
+import { MONTHS, MONTHS_SHORT } from '../data.js';
+
+const PATHS = {
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  coins: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
+  wifi: 'M2 8.5a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0M12 19h.01', passport: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M12 7.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 17h6',
+  map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2M9 4v14M15 6v14', alert: 'M12 3l9.5 16.5h-19L12 3M12 10v4M12 17h.01',
+  wind: 'M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5', type: 'M4 7V5h16v2M9 19h6M12 5v14',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4', close: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5',
+  moon: 'M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10', target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14', upload: 'M12 16V5M7 9l5-5 5 5M5 20h14', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
+  layers: 'M12 3l9 5-9 5-9-5 9-5M3 13l9 5 9-5', link: 'M8 16 17 7M9 7h8v8', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+};
+export const Icon = ({ name, size = 18 }) => html`<svg class="icon" width=${size} height=${size} viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
+
+export const Flag = ({ country, size = 22 }) => html`<img class="flag" src=${`assets/flags/${country.a2.toLowerCase()}.svg`} width=${size} height=${Math.round((size * 2) / 3)} alt="" loading="lazy" />`;
+
+export const Dot = ({ color }) => html`<i class="dot" style=${{ background: color }}></i>`;
+
+export const Legend = ({ items }) => html`<ul class="legend">${items.map((i) => html`<li key=${i.label}><${Dot} color=${i.color} />${i.label}</li>`)}</ul>`;
+
+// Zwölf Monate als Leiste, ideale Monate gefüllt, der gewählte umrandet
+export const MonthStrip = ({ months, current, temps }) => html`
+  <ol class="strip" aria-label=${`Ideal: ${months.map((m) => MONTHS[m]).join(', ') || 'keine Angabe'}`}>
+    ${MONTHS_SHORT.map((m, i) => html`<li key=${m} title=${MONTHS[i]} class=${(months.includes(i) ? 'on ' : '') + (i === current ? 'now' : '')}>
+      <span>${m[0]}</span>${temps && html`<b>${temps[i]}°</b>`}</li>`)}
+  </ol>`;
+
+export const Toggle = ({ on, onChange, icon, label, hint }) => html`
+  <button class="toggle" role="switch" aria-checked=${on ? 'true' : 'false'} onClick=${() => onChange(!on)}>
+    <${Icon} name=${icon} /><span>${label}${hint && html`<small>${hint}</small>`}</span><i class="switch"></i>
+  </button>`;

@@ -1,0 +1,192 @@
+import { html, render, useEffect, useMemo, useRef, useState } from '../vendor/preact.js';
+import { Globe } from './globe.js';
+import { Store } from './store.js';
+import { loadCore, loadDetail, loadNewerWarnings, temperature, visaText, MONTHS, VISITED_COLOR, WISH } from './data.js';
+import { buildModel, legend } from './layers.js';
+import { Explore, MonthBar } from './ui/explore.js';
+import { Mine, statistics } from './ui/mine.js';
+import { Country } from './ui/country.js';
+import { Search } from './ui/search.js';
+import { Icon, Legend } from './ui/bits.js';
+
+const mobileQuery = matchMedia('(max-width: 860px)');
+
+function useMobile() {
+  const [mobile, setMobile] = useState(mobileQuery.matches);
+  useEffect(() => {
+    const update = () => setMobile(mobileQuery.matches);
+    mobileQuery.addEventListener('change', update);
+    return () => mobileQuery.removeEventListener('change', update);
+  }, []);
+  return mobile;
+}
+
+function Tooltip({ hover, data, warnings, view }) {
+  if (!hover) return null;
+  const c = data.countries[hover.id];
+  if (!c) return null;
+  const level = warnings.countries[hover.id]?.[0], t = temperature(c, view.month);
+  return html`<div class=${`tip${hover.y < 110 ? ' below' : ''}`} style=${{ left: `${hover.x}px`, top: `${hover.y}px` }}>
+    <b>${c.name}</b><span>${visaText(c)}</span>
+    ${view.mode === 'best' && html`<span>Ø ${t.value} °C im ${MONTHS[view.month]}${t.estimated ? ' (geschätzt)' : ''}</span>`}
+    ${level > 0 && html`<span class="warn">${level === 2 ? 'Reisewarnung' : 'Teilreisewarnung'}</span>`}
+  </div>`;
+}
+
+function BackupMenu({ store, notify }) {
+  const [open, setOpen] = useState(false);
+  const file = useRef();
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `mein-globus-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setOpen(false);
+  };
+  const load = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    setOpen(false);
+    if (!f) return;
+    try { store.importBackup(await f.text()); notify('Import fertig. Beide Stände wurden zusammengeführt.'); } catch (err) { notify(err.message); }
+  };
+  return html`<div class="menu" onFocusOut=${(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)} onKeyDown=${(e) => e.key === 'Escape' && setOpen(false)}>
+    <button class="round glass" aria-label="Daten sichern oder übertragen" title="Daten sichern oder übertragen" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}><${Icon} name="download" /></button>
+    ${open && html`<div class="glass">
+      <button onClick=${save}><${Icon} name="download" />Export als Datei</button>
+      <button onClick=${() => file.current.click()}><${Icon} name="upload" />Import aus Datei</button>
+      <p>Damit überträgst du deinen Stand zwischen Handy und Laptop. Beim Import geht nichts verloren, pro Land gilt die neuere Änderung.</p>
+    </div>`}
+    <input ref=${file} type="file" accept=".json,application/json" hidden onChange=${load} />
+  </div>`;
+}
+
+const SUMMARY = [['visited', 'Besucht'], ['want', 'Wunschliste'], ['neutral', 'Unentschieden'], ['no', 'Kein Interesse'], ['open', 'Noch offen']];
+const Summary = ({ stats, theme, onPick }) => html`<div class="summary glass" role="group" aria-label="Überblick">
+  ${SUMMARY.map(([key, label]) => html`<button key=${key} onClick=${() => onPick(key)}>
+    <b>${stats[key]}</b><span><i class=${`dot${key === 'open' ? ' hollow' : ''}`} style=${{ background: key === 'visited' ? VISITED_COLOR[theme] : WISH[key]?.color }}></i>${label}</span></button>`)}
+</div>`;
+
+const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['mine', 'list', 'Meine Länder']];
+
+function App({ store, core }) {
+  const mobile = useMobile();
+  const [, refresh] = useState(0);
+  const [warnings, setWarnings] = useState(core.warnings);
+  const [view, patchView] = useState({ mode: 'mine', month: new Date().getMonth(), overlays: { warn: false, hazard: false, labels: false } });
+  const [tab, setTab] = useState(mobile ? 'map' : 'explore');
+  const [filter, setFilter] = useState('visited');
+  const [selected, setSelected] = useState(null);
+  const [hover, setHover] = useState(null);
+  const [toast, setToast] = useState(null);
+  const canvas = useRef(), globe = useRef(), side = useRef(), detail = useRef();
+  const setView = (patch) => patchView((v) => ({ ...v, ...patch }));
+  const { theme } = store, entries = store.countries;
+
+  useEffect(() => {
+    store.onError = setToast;
+    const off = store.subscribe(() => refresh((n) => n + 1));
+    const sync = (e) => store.syncFrom(e);
+    addEventListener('storage', sync);
+    globe.current = new Globe(canvas.current, {
+      onHover: (id, x, y) => setHover(id ? { id, x, y } : null),
+      onSelect: (id) => {
+        setHover(null); setSelected(id);
+        // Auf dem Handy verdeckt das Blatt den unteren Teil, daher das Land in die Mitte holen
+        if (id && mobileQuery.matches) globe.current.flyTo(core.countries[id].ll);
+      },
+    });
+    globe.current.setMap(core.map, core.countries);
+    loadDetail().then((d) => globe.current.setDetail(d)).catch(() => {});
+    loadNewerWarnings(core.warnings).then((w) => w && setWarnings(w));
+    document.fonts?.ready.then(() => globe.current.redraw());
+    return () => { off(); removeEventListener('storage', sync); };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#070C18' : '#DCE9F6';
+  }, [theme]);
+  useEffect(() => {
+    globe.current.setModel(buildModel({ data: core, warnings, entries, view, theme, selected }));
+  }, [warnings, entries, view, theme, selected]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') setSelected(null); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, []);
+  useEffect(() => { detail.current?.scrollTo(0, 0); }, [selected]);
+  useEffect(() => { if (!selected) side.current?.scrollTo(0, 0); }, [tab]);
+
+  const sheet = mobile && (selected || tab !== 'map');
+  const showMonth = (view.mode === 'best' || view.overlays.hazard) && !sheet;
+  useEffect(() => {
+    globe.current.setInset(mobile
+      ? { left: 0, right: 0, top: 64, bottom: sheet ? innerHeight * 0.56 : showMonth ? 250 : 150 }
+      : { left: 316, right: selected ? 392 : 64, top: 76, bottom: showMonth ? 176 : 84 });
+  }, [mobile, sheet, selected, showMonth]);
+
+  const stats = useMemo(() => statistics(core.countries, entries), [entries]);
+  const open = (id) => { setSelected(id); globe.current.showCountry(id); };
+  const goTab = (t) => { setSelected(null); setTab(mobile && t === tab && !selected ? 'map' : t); };
+  const pickSummary = (key) => { setFilter(key); setTab('mine'); setSelected(null); if (view.mode !== 'mine') setView({ mode: 'mine' }); };
+  const close = () => { if (selected) setSelected(null); else setTab('map'); };
+
+  const explore = html`<${Explore} view=${view} setView=${setView} theme=${theme} warnings=${warnings} />`;
+  const mine = html`<${Mine} data=${core} entries=${entries} store=${store} stats=${stats} filter=${filter} setFilter=${setFilter} onOpen=${open} theme=${theme} />`;
+  const country = selected && html`<${Country} key=${selected} id=${selected} data=${core} entry=${store.get(selected)} warning=${warnings.countries[selected]} month=${view.month} store=${store} onClose=${() => setSelected(null)} />`;
+  const items = legend(view.mode, theme);
+
+  return html`
+    <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globus. Pfeiltasten drehen, Plus und Minus zoomen. Länder findest du über die Suche."></canvas>
+    <header class="top">
+      <div class="brand">mein globus.</div>
+      <${Search} countries=${core.countries} entries=${entries} onPick=${open} theme=${theme} />
+      <div class="actions">
+        <button class="round glass" aria-label=${theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} title=${theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} onClick=${() => store.setTheme(theme === 'dark' ? 'light' : 'dark')}><${Icon} name=${theme === 'dark' ? 'sun' : 'moon'} /></button>
+        <${BackupMenu} store=${store} notify=${setToast} />
+      </div>
+    </header>
+
+    ${!mobile && html`<aside class="side glass">
+      <nav>${TABS.slice(1).map(([id, , label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => setTab(id)}>${label}</button>`)}</nav>
+      <div class="scroll" ref=${side}>${tab === 'mine' ? mine : explore}</div>
+    </aside>`}
+    ${!mobile && selected && html`<aside class="detail glass"><div class="scroll" ref=${detail}>${country}</div></aside>`}
+
+    <div class=${`zoom glass${selected ? ' shifted' : ''}`}>
+      <button aria-label="Hineinzoomen" onClick=${() => globe.current.zoomBy(1.6)}><${Icon} name="plus" /></button>
+      <button aria-label="Herauszoomen" onClick=${() => globe.current.zoomBy(1 / 1.6)}><${Icon} name="minus" /></button>
+      <button aria-label="Ansicht zurücksetzen" onClick=${() => globe.current.reset()}><${Icon} name="target" /></button>
+    </div>
+
+    <div class=${`bottom${selected ? ' shifted' : ''}`}>
+      ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} /></div>`}
+      ${showMonth && html`<${MonthBar} view=${view} setView=${setView} />`}
+      ${!mobile && html`<${Summary} stats=${stats} theme=${theme} onPick=${pickSummary} />`}
+    </div>
+
+    ${mobile && html`
+      ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Schließen" onClick=${close}></button>
+        <div class="scroll" ref=${selected ? detail : side}>${country || (tab === 'mine' ? mine : explore)}</div></section>`}
+      <nav class="tabs glass">${TABS.map(([id, icon, label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${label}</button>`)}</nav>`}
+    ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} />`}
+    <div class="toast-area" role="status">${toast && html`<div class="toast">${toast}</div>`}</div>`;
+}
+
+const root = document.getElementById('app');
+try {
+  const core = await loadCore();
+  root.textContent = '';
+  let storage;
+  try { storage = window.localStorage; } catch { storage = { getItem: () => null, setItem() { throw new Error('gesperrt'); } }; }
+  render(html`<${App} store=${new Store(storage)} core=${core} />`, root);
+} catch (err) {
+  console.error(err);
+  root.innerHTML = '<p class="boot">Die Karte konnte nicht geladen werden. Bitte lade die Seite neu.</p>';
+}
