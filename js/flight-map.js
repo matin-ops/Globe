@@ -1,4 +1,5 @@
 // Übersetzt Flugverbindungen in Bögen, Orte und Länderfarben für den Globus.
+import { unit } from './anchor.js';
 import { DIM } from './layers.js';
 import { distanceKm, duration } from './flights.js';
 
@@ -18,6 +19,12 @@ const HOME = '#DCE22A', INK = '#1A2310';
 export function fitZoom(center, points) {
   const angle = Math.min(Math.PI / 2, Math.max(0, ...points.map((ll) => distanceKm(center, ll))) / 6371);
   return Math.min(3.6, Math.max(1, 0.82 / Math.max(0.05, Math.sin(angle))));
+}
+
+// Mittelpunkt mehrerer Orte auf der Kugel
+export function middle(points) {
+  const r = Math.PI / 180, [x, y, z] = points.map(unit).reduce((sum, p) => sum.map((v, i) => v + p[i]), [0, 0, 0]);
+  return [Math.atan2(y, x) / r, Math.atan2(z, Math.hypot(x, y)) / r];
 }
 
 const recolor = (model, colors) => ({ ...model, fill: (id) => colors[id] ?? DIM[model.theme], regions: [], cities: model.cities.filter((c) => c.always), marks: model.selected ? model.marks : [] });
@@ -53,4 +60,17 @@ export function stopModel(model, { start, end, stops, direct, focus, idOf }) {
   if (direct) arcs.push({ from: start.ll, to: end.ll, color: model.theme === 'dark' ? '#fff' : INK, dashed: true, width: 2 });
   places.unshift(...[start, end].map((p) => ({ ll: p.ll, color: HOME, ring: INK, main: true, label: p.name })));
   return { ...recolor(model, colors), arcs, places };
+}
+
+// Reiseroute: nummerierte Stationen in Reihenfolge, verbunden mit Bögen. Mehrere Stationen am selben Ort teilen sich eine Nummer („1, 3“).
+export function tripModel(model, stops) {
+  const colors = {}, pins = new Map(), arcs = [], color = TRIP_COLOR[model.theme].day;
+  stops.forEach((s, i) => {
+    colors[s.home] = TRIP_FILL[model.theme].weekend;
+    const pin = pins.get(s.place), before = stops[i - 1];
+    if (pin) pin.n += `, ${i + 1}`; else pins.set(s.place, { id: s.place, ll: s.ll, n: `${i + 1}`, name: s.name });
+    if (before && before.place !== s.place) arcs.push({ from: before.ll, to: s.ll, color, width: 2.4 });
+  });
+  const base = recolor(model, colors);
+  return { ...base, cities: base.cities.filter((c) => !pins.has(c.id)), arcs, pins: [...pins.values()] };
 }

@@ -2,7 +2,7 @@
 import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../vendor/preact.js';
 import { MONTHS, VISITED_COLOR, WISH, formatDate, seasonFit, visaText } from '../data.js';
 import { DOWNLOAD_MB, KNOWN_DATE, SOURCE_PAGE, TRIPS, directCountries, duration, findPlace, flightSearchUrl, loadFlights, savedFlights, searchPlaces, stopovers } from '../flights.js';
-import { TRIP_COLOR, baseModel, fitZoom, stopModel } from '../flight-map.js';
+import { TRIP_COLOR, baseModel, fitZoom, middle, stopModel } from '../flight-map.js';
 import { Dot, Flag, Icon } from './bits.js';
 
 const regionNames = new Intl.DisplayNames('en-GB', { type: 'region' });
@@ -66,7 +66,7 @@ export function useFlights({ core, warnings, store, theme, active, needed, fly }
   useEffect(() => {
     if (!mapReady) return;
     if (ui.view === 'base') fly(place.ll, fitZoom(place.ll, shown.filter((c) => c.trip !== 'long').map((c) => c.cities[0].city.ll).concat(shown.length ? [] : [[place.ll[0], Math.max(-80, place.ll[1] - 25)]])));
-    else { const mid = middle(start.ll, end.ll); fly(mid, fitZoom(mid, [start.ll, end.ll])); }
+    else { const mid = middle([start.ll, end.ll]); fly(mid, fitZoom(mid, [start.ll, end.ll])); }
   }, [mapReady, ui.view, place?.id, start?.id, end?.id]);
 
   const tone = TRIP_COLOR[theme];
@@ -85,13 +85,6 @@ export function useFlights({ core, warnings, store, theme, active, needed, fly }
 function directFlight(net, start, end) {
   const hits = start.airports.flatMap((from) => net.airports[from].routes.filter((r) => end.airports.includes(r.to)).map((r) => ({ from, ...r })));
   return hits.sort((a, b) => a.min - b.min)[0] ?? null;
-}
-
-function middle([lon1, lat1], [lon2, lat2]) {
-  const r = Math.PI / 180;
-  const v = [[lon1, lat1], [lon2, lat2]].map(([lon, lat]) => [Math.cos(lat * r) * Math.cos(lon * r), Math.cos(lat * r) * Math.sin(lon * r), Math.sin(lat * r)]);
-  const [x, y, z] = v[0].map((n, i) => n + v[1][i]);
-  return [Math.atan2(y, x) / r, Math.atan2(z, Math.hypot(x, y)) / r];
 }
 
 /* ---------- Bausteine ---------- */

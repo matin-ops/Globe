@@ -57,7 +57,7 @@ function CityList({ data, countryId, onOpen }) {
   </ul></section>`;
 }
 
-export function Country({ id, data, entry, warning, month: viewMonth, finding, store, onOpen, onClose }) {
+export function Country({ id, data, entry, warning, month: viewMonth, finding, store, onOpen, onTrip, onClose }) {
   const c = data.countries[id], profile = data.profiles[id];
   // Aus dem Zielfinder geöffnet gilt der gewählte Zeitraum statt des Reisemonats der Karte
   const months = finding ? finding.period.months : [viewMonth];
@@ -79,6 +79,7 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
     </header>
 
     <${Marking} entry=${entry} onChange=${set} />
+    <button class="wide" onClick=${() => onTrip(id)}><${Icon} name="route" size=${17} />Add to trip</button>
     <${Alert} warning=${warning} />
 
     ${finding && html`<${Fit} id=${id} ...${finding} />`}

@@ -68,6 +68,12 @@ export function seasonMatch(country, period) {
   return { hits: best, regions: best ? country.sub.filter((_, i) => counts[i] === best) : [] };
 }
 
+// Naturgefahren in den Monaten. Gefahren mit Ortsangabe in Klammern gelten nur für einen Teil des Landes, daher nicht für jede Stadt.
+export function hazardsIn(country, city, months) {
+  const known = city ? [...(city.hazards ?? []), ...(country.hazards ?? []).filter((h) => !h.l.includes('('))] : country.hazards ?? [];
+  return known.filter((h) => h.m.some((m) => months.includes(m)));
+}
+
 const list = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0]);
 
 // Jedes Kriterium liefert einen Wert von 0 bis 1 und eine kurze Aussage. Die Texte stehen auch in Aufzählungen, daher ohne Komma und ohne Verb. null = zählt nicht mit.
@@ -130,9 +136,7 @@ export function rank({ countries, profiles, cities, warnings, entries, period, s
     if (settings.enough && stay.status !== 'ok' && stay.status !== 'close') { out.stay.push(id); continue; }
 
     const season = city ? { regions: [] } : seasonMatch(c, period);
-    // Gefahren mit Ortsangabe in Klammern gelten nur für einen Teil des Landes, daher nicht für jede Stadt
-    const known = city ? [...(city.hazards ?? []), ...(c.hazards ?? []).filter((h) => !h.l.includes('('))] : c.hazards ?? [];
-    const hazards = known.filter((h) => h.m.some((m) => period.months.includes(m)));
+    const hazards = hazardsIn(c, city, period.months);
     const context = { c, city, period, season, level, hazards, profile: city || profiles[id], interests: settings.interests, flight: flights[id] };
     const parts = [];
     let sum = 0, total = 0;

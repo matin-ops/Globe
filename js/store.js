@@ -1,10 +1,11 @@
 // Persönliche Daten: Wünsche, besuchte Länder, Notizen. Liegen nur in diesem Browser.
 import { cleanFinder } from './finder.js';
+import { cleanTrip } from './trip.js';
 
 const KEY = 'globus-v2';
 const OLD_STATUS = 'globus-status-v1'; // Format der ersten Version, bleibt als Sicherung unangetastet
 const OLD_THEME = 'globus-theme-v1';
-const FINDER_DEFAULT = cleanFinder();
+const FINDER_DEFAULT = cleanFinder(), TRIP_DEFAULT = cleanTrip();
 
 export const WISHES = ['want', 'neutral', 'no'];
 export const emptyEntry = () => ({ wish: null, visited: false, years: [], note: '', t: 0 });
@@ -64,6 +65,7 @@ function cleanProfiles(raw) {
     if (!/^[\w-]{1,40}$/.test(id) || !p) continue;
     out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), cities: cleanCountries(p.cities, CITY), base: cleanBase(p.base) };
     if (p.finder) out[id].finder = cleanFinder(p.finder);
+    if (p.trip) out[id].trip = cleanTrip(p.trip);
   }
   return out;
 }
@@ -117,6 +119,12 @@ export class Store {
     this.profiles[this.active] = { ...this.profiles[this.active], finder: cleanFinder({ ...this.finder, ...patch, t: Date.now() }) };
     this.save();
   }
+  // Reiseroute: Stationen in Reihenfolge, siehe js/trip.js. Beim Import gewinnt die jüngere Route als Ganzes.
+  get trip() { return this.profiles[this.active].trip ?? TRIP_DEFAULT; }
+  setTrip(stops) {
+    this.profiles[this.active] = { ...this.profiles[this.active], trip: cleanTrip({ stops, t: Date.now() }) };
+    this.save();
+  }
   get base() { return this.profiles[this.active].base?.place ?? null; }
   setBase(place) {
     this.profiles[this.active] = { ...this.profiles[this.active], base: cleanBase({ place, t: Date.now() }) };
@@ -129,6 +137,7 @@ export class Store {
       const mine = this.profiles[id];
       this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), cities: mergeCountries(mine.cities, p.cities), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
       if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
+      if (mine && p.trip && p.trip.t > (mine.trip?.t ?? -1)) this.profiles[id].trip = p.trip;
     }
     this.save();
   }

@@ -1,0 +1,55 @@
+/* Reiseroute */
+.journey > h2:first-child { margin-top: 0; }
+.totals { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; }
+.totals div { padding: 10px 14px; border-radius: 14px; background: var(--fill); display: flex; flex-direction: column-reverse; }
+.totals dt { font-size: 12px; font-weight: 400; color: var(--soft); }
+.totals dd { font-size: 20px; font-weight: 900; line-height: 1.2; letter-spacing: -.015em; }
+.journey .alert { margin-top: 8px; }
+
+.route > li { position: relative; }
+.station { position: relative; display: flex; gap: 12px; padding: 4px 0 6px; }
+.station .hit-no { background: var(--accent); color: var(--on-accent); position: relative; z-index: 1; margin-top: 4px; }
+.route > li:not(:last-child) .station::before, .hop::before { content: ''; position: absolute; left: 11px; top: 28px; bottom: 0; border-left: 2px dotted var(--soft); opacity: .6; }
+.hop::before { top: 0; }
+.stop-head { display: flex; align-items: center; gap: 8px; }
+.stop-name { flex: 1; min-width: 0; min-height: 34px; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.25; }
+.stop-name b { font-weight: 700; }
+.stop-name:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.stop-dates { font-weight: 500; font-size: 14px; }
+.stay small, .stay a { color: inherit; }
+.station .hit-main, .stop-edit { grid-template-columns: minmax(0, 1fr); }
+.stop-edit label { min-width: 0; }
+.hop { position: relative; display: grid; gap: 6px; padding: 6px 0 8px 36px; min-height: 12px; font-size: 13px; }
+.hop > div { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 12px; border-radius: 12px; background: var(--fill); }
+.hop > div > span { flex: 1; min-width: 0; line-height: 1.25; }
+.hop b { font-weight: 700; }
+.hop a, .hop button { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 30px; font-size: 12.5px; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.hop .gap { background: var(--caution-bg); color: var(--caution); }
+
+.stop-edit { display: grid; gap: 10px; margin: 4px 0 6px; padding: 12px; border-radius: 14px; background: var(--fill); }
+.stop-edit .span { gap: 8px; }
+.stop-edit input { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--solid); font-size: 13px; font-weight: 700; }
+.stop-edit .fine { margin: 0; }
+.stop-edit .chip { background: var(--fill-2); }
+.stop-edit .chip[aria-pressed=true] { background: var(--fg); }
+.stop-tools { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-top: 1px solid var(--line); padding-top: 4px; }
+.stop-tools button { display: flex; align-items: center; gap: 5px; min-height: 40px; font-size: 13px; }
+.stop-tools button:disabled { opacity: .35; cursor: default; }
+.stop-tools .danger { color: var(--danger); }
+
+.country-days li { display: grid; gap: 4px; padding: 11px 0; border-top: 1px solid var(--line); }
+.country-days li:first-child { border-top: 0; padding-top: 2px; }
+.country-days strong { font-size: 14px; }
+.years-list { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.years-list .tax { color: var(--caution); font-weight: 700; }
+
+/* Sechs Punkte im Menü: Symbol über kurzem Wort, auf Laptop und Handy gleich */
+.side nav { grid-auto-columns: 1fr; gap: 2px; }
+.side nav button { display: grid; justify-items: center; gap: 3px; padding: 7px 0 6px; font-size: 12px; }
+@media (max-width: 860px) {
+  .tabs { left: 8px; right: 8px; padding: 4px; }
+  .tabs button { font-size: 11px; }
+  .stop-edit input { font-size: 16px; padding: 0 6px; }
+  .mini .textbtn:first-child { padding: 9px 14px; }
+}
+@media (max-width: 400px) { .stop-edit input { font-size: 15px; } }

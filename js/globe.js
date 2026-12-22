@@ -1,10 +1,12 @@
 // Zeichnet den Globus auf ein Canvas und verarbeitet Drehen, Zoomen und Antippen.
 // Kennt keine Reisedaten: Farben, Marker und Beschriftungen kommen über setModel().
 import { geoOrthographic, geoPath, geoGraticule10, geoContains, geoDistance, feature } from '../vendor/geo.js';
+import { projector, unit, visibleAnchor } from './anchor.js';
 
 const DEG = Math.PI / 180;
 const MIN_ZOOM = 0.8, MAX_ZOOM = 12;
 const SMALL_PX = 7; // Länder unter dieser Größe erscheinen als antippbarer Punkt
+const WIDE_PX = 60; // ab dieser Größe darf der Ländername innerhalb des Landes wandern
 const FONT = "'Cause', system-ui, sans-serif";
 
 const THEMES = {
@@ -77,6 +79,10 @@ export class Globe {
     on('pointerdown', this.down); on('pointermove', this.move); on('pointerup', this.up);
     on('pointercancel', this.cancel); on('pointerleave', () => this.setHover(null));
     on('wheel', this.wheel, { passive: false }); on('keydown', this.key);
+    this.sprites = new Map(); // fertig gezeichnete Beschriftungen
+    this.named = new Set(); // Beschriftungen im letzten Bild
+    this.spots = new Map(); // Lage der Ländernamen im letzten Bild
+    document.fonts?.addEventListener('loadingdone', () => { this.sprites.clear(); this.redraw(); });
     this.resizer = new ResizeObserver(() => this.resize());
     this.resizer.observe(canvas);
     this.resize();
@@ -85,6 +91,10 @@ export class Globe {
   setMap(topology, countries) {
     this.coarse = prepare(topology);
     this.countries = countries;
+    this.byArea = Object.keys(countries).sort((a, b) => countries[b].area - countries[a].area);
+    // Umrisse als Punkte im Raum, damit sich der sichtbare Teil eines Landes schnell bestimmen lässt
+    this.outlines = {};
+    for (const p of this.coarse) if (p.id) (this.outlines[p.id] ??= []).push({ at: unit(p.center), r: p.r, ring: p.geom.coordinates[0].map(unit) });
     this.redraw();
   }
   setDetail(topology) {
@@ -119,7 +129,8 @@ export class Globe {
   resize() {
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = this.dpr = Math.min(devicePixelRatio || 1, 2);
+    this.sprites.clear();
     this.w = width; this.h = height;
     this.canvas.width = Math.round(width * dpr);
     this.canvas.height = Math.round(height * dpr);
@@ -132,7 +143,7 @@ export class Globe {
   tick = (now) => {
     this.frame = null;
     if (!this.w) return;
-    // Wachsen nur die Flugbögen, reicht das gemerkte Grundbild
+    // Wachsen nur die Flugbögen oder rücken nur Namen nach, reicht das gemerkte Grundbild
     if (!this.dirty && this.base) { this.repaintTop(); this.growArcs(); return; }
     this.dirty = false;
     let moving = this.pointers.size > 0 && this.dragged;
@@ -157,7 +168,7 @@ export class Globe {
     this.draw(moving);
     if (moving) this.redraw(); else this.growArcs();
   };
-  growArcs() { if (this.arcGrowth() < 1) this.frame ??= requestAnimationFrame(this.tick); }
+  growArcs() { if (this.arcGrowth() < 1 || this.settling) this.frame ??= requestAnimationFrame(this.tick); }
 
   rotate(dLon, dLat) {
     this.rotation = [this.rotation[0] + dLon, Math.max(-88, Math.min(88, this.rotation[1] + dLat))];
@@ -293,16 +304,25 @@ export class Globe {
       ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fillStyle = fill; ctx.fill();
       ctx.strokeStyle = ring; ctx.lineWidth = width; ctx.stroke();
     };
-    const taken = [], later = [];
-    const text = (str, x, y, size, weight, force) => {
-      ctx.font = `${weight} ${size}px ${FONT}`;
-      const w = ctx.measureText(str).width / 2 + 3, box = [x - w, y - size * 0.7, x + w, y + size * 0.7];
-      if (!force && taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return false;
-      taken.push(box);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.strokeStyle = T.halo2; ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y);
-      ctx.fillStyle = T.text; ctx.fillText(str, x, y);
+    const taken = [], later = [], named = new Set();
+    const free = (box) => !taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    // Was schon zu sehen war, braucht etwas weniger Platz als ein neuer Name. So flackert nichts an der Grenze.
+    const boxAt = (key, sprite, x, y, size) => {
+      const pad = this.named.has(key) ? 0 : 4, w = sprite.half + pad, h = size * 0.62 + pad / 2;
+      return [x - w, y - h, x + w, y + h];
+    };
+    const text = (key, str, x, y, size, weight, force) => {
+      const sprite = this.sprite(str, size, weight, T), box = boxAt(key, sprite, x, y, size);
+      if (!force && !free(box)) return false;
+      taken.push(box); named.add(key);
+      this.stamp(sprite, x, y, moving);
       return true;
+    };
+    // Über oder unter dem Punkt. Die zuletzt genutzte Seite geht vor, damit der Name nicht hin und her springt.
+    const beside = (key, str, [x, y], up, down, size, force) => {
+      const sides = [[`${key}+`, y - up], [`${key}-`, y + down]];
+      if (this.named.has(sides[1][0])) sides.reverse();
+      return sides.some(([k, at], i) => text(k, str, x, at, size, 700, force && i === 1));
     };
 
     for (const id in this.countries) {
@@ -324,33 +344,33 @@ export class Globe {
       ctx.fillStyle = c.chosen ? '#DCE22A' : c.color ?? T.city; ctx.fill();
       ctx.strokeStyle = c.chosen ? '#1A2310' : T.halo2; ctx.lineWidth = 1.5; ctx.stroke();
       this.targets.push({ id: c.id, p });
-      if (!moving && (c.chosen || c.id === this.hover || this.zoom > 3)) later.push([c.name, p[0], p[1] - 14, c.chosen]);
+      if (c.chosen || c.id === this.hover || this.zoom > 3) later.push([c.id, c.name, p[0], p[1] - 14, c.chosen]);
     }
     for (const m of model.marks) {
       const p = this.screen(m.ll);
       if (!p) continue;
       dot(p[0], p[1], m.on ? 5 : 3.6, m.on ? T.sub : T.halo2, m.on ? T.halo2 : T.text, m.on ? 2 : 1);
-      if (m.name && !moving) names.push([m.name, p[0], p[1] - 14]);
+      if (m.name) names.push([m.name, p[0], p[1] - 14]);
     }
     // Nummerierte Treffer, Platz 1 liegt obenauf. Ortsnamen kommen darüber, Ländernamen weichen aus.
     const pins = (model.pins ?? []).map((m) => ({ ...m, p: this.screen(m.ll) })).filter((m) => m.p).reverse();
     for (const { n, p } of pins) {
-      dot(p[0], p[1], 10, '#DCE22A', '#1A2310', 1.5);
+      dot(p[0], p[1], String(n).length > 2 ? 13 : 10, '#DCE22A', '#1A2310', 1.5);
       ctx.font = `700 11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#1A2310'; ctx.fillText(n, p[0], p[1] + 0.5);
     }
-    for (const [name, x, y] of names) text(name, x, y, 11, 700, false);
+    for (const [name, x, y] of names) text(`m${name}`, name, x, y, 11, 700, false);
     for (const { p, id } of pins) { taken.push([p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11]); this.targets.push({ id, p }); }
-    if (!moving) for (const { name, p } of [...pins].reverse()) if (name && !text(name, p[0], p[1] - 21, 12, 700, false)) text(name, p[0], p[1] + 21, 12, 700, false);
-    for (const [name, x, y, force] of later) text(name, x, y, 11.5, 700, force);
+    for (const { id, name, p } of [...pins].reverse()) if (name) beside(id, name, p, 21, 21, 12, false);
+    for (const [id, name, x, y, force] of later) if (force) text(id, name, x, y, 11.5, 700, true);
     // Orte wie Start, Ziel und Zwischenstopps. Erst alle Punkte, dann die Namen über oder unter dem Punkt.
     const places = (model.places ?? []).map((o) => [o, this.screen(o.ll)]).filter(([, p]) => p);
     for (const [o, p] of [...places].reverse()) {
       dot(p[0], p[1], o.main ? 6.5 : 4, o.color, o.ring ?? '#fff', o.main ? 2.5 : 1.5);
     }
-    if (!moving) for (const [o, p] of places) {
+    for (const [o, p] of places) {
       const size = o.main ? 13 : 11.5, gap = o.main ? 17 : 13;
-      if (o.label && !text(o.label, p[0], p[1] - gap, size, 700, false)) text(o.label, p[0], p[1] + gap + 1, size, 700, o.main);
+      if (o.label) beside(`o${o.label}`, o.label, p, gap, gap + 1, size, o.main);
     }
     for (const id in model.badges) {
       const c = this.countries[id], p = c && this.screen(c.ll);
@@ -361,18 +381,80 @@ export class Globe {
     }
     for (const r of model.regions) {
       const p = this.screen(r.ll);
-      if (p) text(r.name.toUpperCase(), p[0], p[1], 10.5, 700, false);
+      if (p) text(`r${r.name}`, r.name.toUpperCase(), p[0], p[1], 10.5, 700, false);
     }
-    if (model.labels && !moving) {
-      for (const id of this.byArea ??= Object.keys(this.countries).sort((a, b) => this.countries[b].area - this.countries[a].area)) {
-        const c = this.countries[id];
-        const small = this.isDot(id), size = Math.sqrt(c.area) * this.radius;
-        if (size < 17 && !(small && this.zoom > 2.5)) continue;
-        const p = this.screen(c.ll);
-        if (!p || p[0] < 0 || p[1] < 0 || p[0] > this.w || p[1] > this.h) continue;
-        text(c.name, p[0], p[1] + (small ? 12 : model.badges[id] ? 16 : 0), Math.min(15, 9.5 + size / 40), 600);
+    this.settling = false;
+    if (model.labels) this.drawNames({ T, moving, taken, free, boxAt, named, pinned: new Set(pins.map((m) => m.id)) });
+    // Städtenamen weichen den Ländernamen, sonst verschwänden beim Hineinzoomen viele Länder auf einmal
+    for (const [id, name, x, y, force] of later) if (!force) beside(id, name, [x, y + 14], 14, 14, 11.5, false);
+    this.named = named;
+  }
+
+  // Ländernamen, große Länder zuerst. Sie bleiben beim Bewegen stehen und rücken in den sichtbaren Teil des Landes.
+  drawNames({ T, moving, taken, free, boxAt, named, pinned }) {
+    const { radius: r, model, inset } = this, project = projector(this.center, this.cx, this.cy, r), spots = new Map();
+    const rect = [inset.left + 6, inset.top + 6, this.w - inset.right - 6, this.h - inset.bottom - 6];
+    const now = performance.now(), ease = this.reducedMotion.matches ? 1 : 1 - Math.exp(-Math.min(100, now - (this.namesAt ?? 0)) / 90);
+    this.namesAt = now;
+    for (const id of this.byArea) {
+      const c = this.countries[id], size = Math.sqrt(c.area) * r;
+      if ((size < 17 && this.zoom <= 2.5) || pinned.has(id)) continue;
+      const home = project(c.unit ??= unit(c.ll)), px = Math.round(Math.min(15, 9.5 + size / 40) * 2) / 2;
+      let [x, y] = home, spot = null;
+      if (size >= WIDE_PX) {
+        const parts = (this.outlines[id] ?? []).map((o) => ({ ...o, p: project(o.at) }));
+        const inside = parts.every(({ p, r: a }) => { const d = a * r; return p[2] > 0.5 && p[0] - d > rect[0] && p[0] + d < rect[2] && p[1] - d > rect[1] && p[1] + d < rect[3]; });
+        if (!inside) {
+          const near = parts.filter(({ p, r: a }) => { const d = a * r; return p[2] > -a && p[0] + d > rect[0] && p[0] - d < rect[2] && p[1] + d > rect[1] && p[1] - d < rect[3]; });
+          spot = near.length ? visibleAnchor(parts.map((o) => o.ring.map(project)), home, rect) : null;
+          if (!spot) continue;
+          ({ x, y } = spot);
+        }
+      } else if (home[2] < 0.03 || x < 0 || y < 0 || x > this.w || y > this.h) continue;
+
+      const sprite = this.sprite(c.name, px, 600, T), half = sprite.half + 2;
+      if (size >= WIDE_PX) {
+        if (spot?.shift > 0.5 && spot.area < half * 2 * px * (this.named.has(id) ? 1.2 : 1.8)) continue; // nur noch ein schmaler Rest
+        x = Math.max(rect[0] + half, Math.min(rect[2] - half, x)); y = Math.max(rect[1] + px, Math.min(rect[3] - px, y));
       }
+      if (model.badges[id]) y += 16; else y += 12 * Math.max(0, Math.min(1, (17 - size) / 10)); // unter Symbol oder Punkt
+      // Ist der Platz belegt, rückt der Name in großen Ländern etwas nach unten oder oben
+      const last = this.spots.get(id), steps = [0, 17, -17, 34, -34].filter((d) => Math.abs(d) <= size * 0.3);
+      if (last && steps.includes(last.step)) steps.unshift(last.step);
+      const step = steps.find((d) => free(boxAt(id, sprite, x, y + d, px)));
+      if (step === undefined) continue;
+      // Die Lage wird relativ zum Land gemerkt und gleitet zum neuen Platz
+      const goal = [(x - home[0]) / r, (y + step - home[1]) / r], at = last ? goal.map((v, i) => last.at[i] + (v - last.at[i]) * ease) : goal;
+      if (Math.hypot(goal[0] - at[0], goal[1] - at[1]) * r > 0.4) this.settling = true; else at.splice(0, 2, ...goal);
+      spots.set(id, { at, step });
+      x = home[0] + at[0] * r; y = home[1] + at[1] * r;
+      taken.push(boxAt(id, sprite, x, y, px)); named.add(id);
+      this.stamp(sprite, x, y, moving || this.settling);
     }
+    this.spots = spots;
+  }
+
+  // Text mit Umrandung einmal zeichnen und als Bild merken. Das Umranden ist sonst der teuerste Teil.
+  sprite(str, size, weight, T) {
+    const key = `${T.text}|${weight}|${size}|${str}`;
+    let hit = this.sprites.get(key);
+    if (hit) return hit;
+    if (this.sprites.size > 1500) this.sprites.clear();
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), font = `${weight} ${size}px ${FONT}`;
+    ctx.font = font;
+    const half = ctx.measureText(str).width / 2, w = Math.ceil(half) + 4, h = Math.ceil(size * 0.8) + 4;
+    canvas.width = w * 2 * this.dpr; canvas.height = h * 2 * this.dpr;
+    ctx.scale(this.dpr, this.dpr);
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = T.halo2; ctx.lineWidth = 3.4; ctx.strokeText(str, w, h);
+    ctx.fillStyle = T.text; ctx.fillText(str, w, h);
+    this.sprites.set(key, hit = { canvas, half, w, h });
+    return hit;
+  }
+  // Im Stillstand auf ganze Bildpunkte, damit die Schrift scharf ist
+  stamp({ canvas, w, h }, x, y, moving) {
+    const snap = (v) => (moving ? v : Math.round(v * this.dpr) / this.dpr);
+    this.ctx.drawImage(canvas, snap(x - w), snap(y - h), w * 2, h * 2);
   }
 
   badge(x, y, type) {

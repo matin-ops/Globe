@@ -23,7 +23,7 @@ export function monthRanges(months) {
   }).join(', ');
 }
 
-export function City({ id, data, entry, warning, month, finding, store, onCountry, onBase, onClose }) {
+export function City({ id, data, entry, warning, month, finding, store, onCountry, onBase, onTrip, onClose }) {
   const city = data.cities[id], c = data.countries[city.c], profile = data.profiles[city.c];
   const months = finding ? finding.period.months : [month], good = goodMonths(city), speed = speedClass(city.fixed);
   return html`
@@ -33,6 +33,7 @@ export function City({ id, data, entry, warning, month, finding, store, onCountr
       <button class="round" aria-label="Close" onClick=${onClose}><${Icon} name="close" /></button>
     </header>
     <${Marking} entry=${entry} onChange=${(patch) => store.update(id, patch, city.c)} />
+    <button class="wide" onClick=${() => onTrip(id)}><${Icon} name="route" size=${17} />Add to trip</button>
     <${Alert} warning=${warning} />
     ${finding && html`<${Fit} id=${id} ...${finding} />`}
 

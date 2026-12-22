@@ -18,15 +18,17 @@ Danach http://localhost:8000 öffnen. Tests laufen mit `npm test`.
 |---|---|
 | `js/app.js` | Startpunkt, Aufteilung für Laptop und Handy |
 | `js/globe.js` | Globus zeichnen, drehen, zoomen, Länder erkennen |
+| `js/anchor.js` | Platz für Ländernamen im sichtbaren Teil eines Landes |
 | `js/finder.js` | Zielfinder: Zeitraum, Aufenthaltsdauer, Bewertung (ohne Oberfläche) |
 | `js/live.js` | Wetter, Wechselkurs, Feiertage mit Zwischenspeicher, Uhrzeit, Stecker |
 | `js/layers.js` | Kartenansichten: Farben, Marker, Legenden |
 | `js/store.js` | Persönliche Daten speichern, sichern, zusammenführen |
 | `js/data.js` | Länderdaten laden, Kategorien, Suche |
 | `js/flights.js` | Flugdaten laden, merken und auswerten: Ziele, Zwischenstopps, Erreichbarkeit |
-| `js/flight-map.js` | Flugbögen und Farben für die Flugkarte |
+| `js/flight-map.js` | Flugbögen und Farben für Flugkarte und Reiseroute |
+| `js/trip.js` | Reiseroute: Termine, Aufenthaltstage, Kosten, Flüge zwischen Stationen (ohne Oberfläche) |
 | `js/cities.js` | Deutsche Städtenamen |
-| `js/ui/` | Ansichten, Zielfinder, Flüge, Meine Länder, Länderprofil, Suche |
+| `js/ui/` | Ansichten, Zielfinder, Flüge, Reiseroute, Meine Länder, Länderprofil, Suche |
 | `data/countries.json` | Alle Länderangaben, eine Zeile pro Land, von Hand änderbar |
 | `data/profiles.json` | Ort für Wetter und Uhrzeit (`city`, `at`, `tz`), Währung (`cur`), Stecker (`plug`), Notruf (`sos`: Polizei, Rettung, Feuerwehr oder eine Nummer für alles), Merkmale (`has`: 2 = besonders stark, 1 = gut), Kurztext (`top`) |
 | `js/city.js` | Städte: Klima und Bewertung für den Zielfinder |
@@ -41,9 +43,23 @@ Jedes Kriterium in `CRITERIA` (`js/finder.js`) liefert einen Wert von 0 bis 1, d
 - **Flug:** reine Flugzeit ab der Basis, ein Stopp zählt wie 2,5 Stunden mehr. Zählt erst mit, wenn Flugdaten geladen sind und eine Basis gewählt ist.
 - Länder mit voller Reisewarnung und „Kein Interesse“ fehlen in der Liste. Fehlen bei der Aufenthaltsdauer höchstens drei Tage, gilt sie als knapp.
 
+## Reiseroute
+
+Unter „Trip“ liegt eine Route aus Städten oder Ländern mit An- und Abreise. Gerechnet wird in UTC-Tagen.
+
+- **Termine:** Eine geänderte Station verschiebt alle folgenden um dieselben Tage. Beim Entfernen bleibt eine Lücke, „Close gap“ schließt sie.
+- **Tage je Land:** An- und Abreisetag zählen beide. Grundlage ist die erlaubte Dauer aus `data/countries.json`, EU, EWR und Schweiz sind unbegrenzt. Mehrere Besuche werden zusammengezählt. Regeln wie „90 in 180 Tagen“ und frühere Besuche stehen nicht in den Daten, darauf weist die App hin.
+- **183 Tage im Kalenderjahr:** nur ein Hinweis auf eine häufige Steuerschwelle, keine Steuerberatung.
+- **Kosten:** `cost` der Stadt geteilt durch 30,4 mal Nächte. Länder haben keinen Richtwert und fehlen in der Summe.
+- **Flugzeit:** nur mit geladenen Flugdaten, direkt oder mit einem Stopp. Länder mit voller Reisewarnung dienen nicht als Zwischenstopp.
+
+## Beschriftungen auf dem Globus
+
+Namen bleiben auch beim Drehen und Zoomen stehen. Größere Länder haben Vorrang, Städtenamen weichen Ländernamen. Ist ein Land nur teilweise zu sehen, rückt sein Name in den sichtbaren Teil. Texte werden einmal gezeichnet und als Bild gemerkt (`sprite()` in `js/globe.js`).
+
 ## Persönliche Daten
 
-Markierungen, Notizen und die aktuelle Basis liegen nur im Browser des jeweiligen Geräts, nicht in diesem Repository. Über Export und Import lassen sie sich übertragen. Beim Import gilt pro Land die neuere Änderung.
+Markierungen, Notizen, Reiseroute und die aktuelle Basis liegen nur im Browser des jeweiligen Geräts, nicht in diesem Repository. Über Export und Import lassen sie sich übertragen. Beim Import gilt pro Land die neuere Änderung, die Reiseroute wird als Ganzes durch die jüngere ersetzt.
 
 ## Datenstand
 
