@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BUDGET, VISA, CONTINENTS, search, seasonFit, speedClass } from '../js/data.js';
+import { BUDGET, VISA, CONTINENTS, formatDate, search, seasonFit, speedClass } from '../js/data.js';
+import { parseAmount } from '../js/ui/profile.js';
 import { statistics } from '../js/ui/mine.js';
 import { convert } from '../scripts/update-warnings.mjs';
 
@@ -35,21 +36,51 @@ test('Karte und Länderliste passen zusammen', () => {
 
 test('Suche findet deutsche, englische und umgangssprachliche Namen', () => {
   const first = (q) => search(countries, q)[0]?.c.name;
-  assert.equal(first('Deutschland'), 'Deutschland');
-  assert.equal(first('spain'), 'Spanien');
-  assert.equal(first('osterreich'), 'Österreich');
-  assert.equal(first('Holland'), 'Niederlande');
-  assert.equal(first('usa'), 'Vereinigte Staaten');
-  assert.equal(first('Malediven'), 'Malediven');
-  assert.equal(first('Dubai'), 'Vereinigte Arabische Emirate');
+  assert.equal(first('Germany'), 'Germany');
+  assert.equal(first('Deutschland'), 'Germany');
+  assert.equal(first('spain'), 'Spain');
+  assert.equal(first('Spanien'), 'Spain');
+  assert.equal(first('osterreich'), 'Austria');
+  assert.equal(first('Österreich'), 'Austria');
+  assert.equal(first('Holland'), 'Netherlands');
+  assert.equal(first('Niederlande'), 'Netherlands');
+  assert.equal(first('usa'), 'United States');
+  assert.equal(first('Vereinigte Staaten'), 'United States');
+  assert.equal(first('Malediven'), 'Maldives');
+  assert.equal(first('Dubai'), 'United Arab Emirates');
+  assert.equal(first('abu dhabi'), 'United Arab Emirates');
+  assert.equal(first('Bali'), 'Indonesia');
+  assert.equal(first('Turkey'), 'Türkiye');
+  assert.equal(first('Elfenbeinküste'), 'Ivory Coast');
+  assert.equal(first("cote d'iv"), 'Ivory Coast');
+  assert.equal(first('Hongkong'), 'Hong Kong');
+  assert.equal(first('kap verde'), 'Cape Verde');
+  assert.equal(first('Weißrussland'), 'Belarus');
+  assert.ok(search(countries, 'UK').some((x) => x.c.name === 'United Kingdom'));
   assert.equal(first('xyz'), undefined);
+});
+
+test('jedes Land ist unter seinem englischen und deutschen Namen zu finden', () => {
+  for (const [id, c] of Object.entries(countries)) {
+    assert.ok(c.name && c.de && !('en' in c), c.name);
+    for (const q of [c.name, c.de]) assert.ok(search(countries, q).some((x) => x.id === id), q);
+  }
+  const names = Object.values(countries).map((c) => c.name);
+  assert.equal(new Set(names).size, names.length);
+});
+
+test('Datum und Beträge in englischer Schreibweise, einzelnes Komma gilt als Dezimalzeichen', () => {
+  assert.deepEqual([formatDate('2026-12-22'), formatDate('2027-09-01')], ['22 Dec 2026', '1 Sep 2027']);
+  const amounts = { '100': 100, '12.5': 12.5, '12,5': 12.5, '0,125': 0.125, '1,234': 1234, '1,234.56': 1234.56, '1,234,567': 1234567, '1.234,56': 1234.56, '1 234,5': 1234.5, '12,50': 12.5 };
+  for (const [text, n] of Object.entries(amounts)) assert.equal(parseAmount(text), n, text);
+  for (const text of ['', 'abc', '-5']) assert.equal(parseAmount(text), null, text);
 });
 
 test('Reisezeit unterscheidet ganzes Land und einzelne Regionen', () => {
   assert.equal(seasonFit({ months: [1] }, 1), 2);
   assert.equal(seasonFit({ sub: [{ m: [1] }, { m: [2] }] }, 1), 1);
   assert.equal(seasonFit({ sub: [{ m: [1] }, { m: [1, 2] }] }, 1), 2);
-  assert.equal(speedClass(20).word, 'Mäßig');
+  assert.equal(speedClass(20).word, 'Fair');
 });
 
 test('Statistik zählt Staaten, aber keine Gebiete', () => {

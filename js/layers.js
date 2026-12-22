@@ -2,17 +2,17 @@
 import { WISH, VISITED_COLOR, BUDGET, VISA, SPEED, speedClass, regionColor, seasonFit } from './data.js';
 
 export const MODES = [
-  { id: 'mine', icon: 'flag', label: 'Meine Länder', hint: 'Besucht, Wünsche, offen' },
-  { id: 'best', icon: 'sun', label: 'Beste Reisezeit', hint: 'Wo passt der Monat?' },
-  { id: 'budget', icon: 'coins', label: 'Budget', hint: 'Kosten vor Ort' },
-  { id: 'wifi', icon: 'wifi', label: 'Internet', hint: 'Festnetz-Tempo' },
-  { id: 'visa', icon: 'passport', label: 'Visum', hint: 'Mit deutschem Pass' },
-  { id: 'regions', icon: 'map', label: 'Weltregionen', hint: 'Geografische Zonen' },
+  { id: 'mine', icon: 'flag', label: 'My countries', hint: 'Visited, wishlist, unmarked' },
+  { id: 'best', icon: 'sun', label: 'Best time to visit', hint: 'Where to go by month' },
+  { id: 'budget', icon: 'coins', label: 'Budget', hint: 'Local prices' },
+  { id: 'wifi', icon: 'wifi', label: 'Internet', hint: 'Fixed-line speed' },
+  { id: 'visa', icon: 'passport', label: 'Visa', hint: 'With a German passport' },
+  { id: 'regions', icon: 'map', label: 'World regions', hint: 'Geographic areas' },
 ];
 export const OVERLAYS = [
-  { id: 'warn', icon: 'alert', label: 'Reisewarnungen' },
-  { id: 'hazard', icon: 'wind', label: 'Naturgefahren' },
-  { id: 'labels', icon: 'type', label: 'Ländernamen' },
+  { id: 'warn', icon: 'alert', label: 'Travel warnings' },
+  { id: 'hazard', icon: 'wind', label: 'Natural hazards' },
+  { id: 'labels', icon: 'type', label: 'Country names' },
 ];
 
 export const DIM = { light: '#D3DFEA', dark: '#26344C' };
@@ -34,17 +34,17 @@ const FILLS = {
 };
 
 export function legend(mode, theme) {
-  const none = { color: NO_DATA[theme], label: 'Keine Angabe' };
+  const none = { color: NO_DATA[theme], label: 'No data' };
   return {
     mine: [
-      { color: VISITED_COLOR[theme], label: 'Besucht' },
+      { color: VISITED_COLOR[theme], label: 'Visited' },
       ...Object.values(WISH).map((w) => ({ color: w.color, label: w.short })),
     ],
     best: [
-      { color: SEASON.wish, label: 'Passt, auf deiner Wunschliste' },
-      { color: SEASON.full, label: 'Ideale Zeit' },
-      { color: SEASON.part, label: 'Ideal in einem Teil des Landes' },
-      { color: DIM[theme], label: 'Andere Monate besser' },
+      { color: SEASON.wish, label: 'Good time, on your wishlist' },
+      { color: SEASON.full, label: 'Ideal time' },
+      { color: SEASON.part, label: 'Ideal in part of the country' },
+      { color: DIM[theme], label: 'Better in other months' },
     ],
     budget: [...BUDGET.map((b) => ({ color: b.color, label: `${b.sign} ${b.label}` })), none],
     wifi: [...SPEED.map((s) => ({ color: s.color, label: s.label })), none],

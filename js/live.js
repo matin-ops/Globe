@@ -52,15 +52,15 @@ export const loadWeather = ([lon, lat]) => cached(`weather:${lat},${lon}`, HOUR 
 )));
 
 const WEATHER = [
-  [0, 'Klar', 'sun'], [1, 'Meist klar', 'sun'], [2, 'Teils bewölkt', 'cloud'], [3, 'Bewölkt', 'cloud'], [48, 'Nebel', 'cloud'], [57, 'Nieselregen', 'rain'],
-  [67, 'Regen', 'rain'], [77, 'Schnee', 'snow'], [82, 'Regenschauer', 'rain'], [86, 'Schneeschauer', 'snow'], [99, 'Gewitter', 'storm'],
+  [0, 'Clear', 'sun'], [1, 'Mostly clear', 'sun'], [2, 'Partly cloudy', 'cloud'], [3, 'Cloudy', 'cloud'], [48, 'Fog', 'cloud'], [57, 'Drizzle', 'rain'],
+  [67, 'Rain', 'rain'], [77, 'Snow', 'snow'], [82, 'Rain showers', 'rain'], [86, 'Snow showers', 'snow'], [99, 'Thunderstorm', 'storm'],
 ];
-export const weatherText = (code, night) => { const [, label, icon] = WEATHER.find(([max]) => code <= max) ?? [0, 'Unbekannt', 'cloud']; return { label, icon: night && icon === 'sun' ? 'moon' : icon }; };
+export const weatherText = (code, night) => { const [, label, icon] = WEATHER.find(([max]) => code <= max) ?? [0, 'Unknown', 'cloud']; return { label, icon: night && icon === 'sun' ? 'moon' : icon }; };
 
-// Liefert null, wenn die Quelle das Land nicht kennt
-const loadYear = (a2, year) => cached(`holidays:${a2}:${year}`, 30 * DAY, 400 * DAY, async () => {
+// Liefert null, wenn die Quelle das Land nicht kennt. „holidays:“ war der Schlüssel mit den deutschen Namen.
+const loadYear = (a2, year) => cached(`holidays-en:${a2}:${year}`, 30 * DAY, 400 * DAY, async () => {
   const rows = await get(`https://date.nager.at/api/v3/PublicHolidays/${year}/${a2}`);
-  return rows && rows.filter((r) => r.types.includes('Public')).map((r) => [r.date, holidayName(r), r.global]);
+  return rows && rows.filter((r) => r.types.includes('Public')).map((r) => [r.date, r.name, r.global]);
 });
 export function nextHolidays(rows, today, limit = 5) {
   const days = new Map();
@@ -80,44 +80,24 @@ export async function loadHolidays(a2, now = new Date()) {
   if (nextHolidays(rows, today).length < 5) rows = rows.concat((await loadYear(a2, year + 1)).data ?? []);
   return nextHolidays(rows, today);
 }
-// Deutscher Name, sonst der örtliche. Fremde Schriften werden durch den englischen Namen ersetzt.
-export const holidayName = ({ name, localName }) => HOLIDAYS[name] ?? (/[\u0370-\u1dff\u3000-\uffff]/.test(localName) ? name : localName);
-const HOLIDAYS = {
-  "New Year's Day": 'Neujahr', Epiphany: 'Heilige Drei Könige', 'Maundy Thursday': 'Gründonnerstag', 'Good Friday': 'Karfreitag', 'Holy Saturday': 'Karsamstag', 'Easter Sunday': 'Ostersonntag',
-  'Easter Monday': 'Ostermontag', 'Ascension Day': 'Christi Himmelfahrt', Pentecost: 'Pfingstsonntag', 'Whit Sunday': 'Pfingstsonntag', 'Whit Monday': 'Pfingstmontag', 'Corpus Christi': 'Fronleichnam',
-  'Labour Day': 'Tag der Arbeit', 'Labor Day': 'Tag der Arbeit', "International Workers' Day": 'Tag der Arbeit', 'May Day': 'Tag der Arbeit', 'Assumption Day': 'Mariä Himmelfahrt', 'Assumption of the Virgin Mary': 'Mariä Himmelfahrt',
-  "All Saints' Day": 'Allerheiligen', 'All Saints Day': 'Allerheiligen', "All Souls' Day": 'Allerseelen', 'Immaculate Conception': 'Mariä Empfängnis', 'Christmas Eve': 'Heiligabend', 'Christmas Day': 'Weihnachten',
-  "St. Stephen's Day": 'Zweiter Weihnachtstag', 'Boxing Day': 'Zweiter Weihnachtstag', "New Year's Eve": 'Silvester', 'Independence Day': 'Unabhängigkeitstag', 'National Day': 'Nationalfeiertag', 'Constitution Day': 'Tag der Verfassung',
-  "International Women's Day": 'Internationaler Frauentag', "Women's Day": 'Frauentag', 'Republic Day': 'Tag der Republik', 'Liberation Day': 'Tag der Befreiung', 'Victory Day': 'Tag des Sieges', 'Lunar New Year': 'Mondneujahr', 'Chinese New Year': 'Chinesisches Neujahr',
-  Carnival: 'Karneval', 'Reformation Day': 'Reformationstag', 'Revolution Day': 'Tag der Revolution', 'Saint Joseph': 'Josefstag', "Saint Joseph's Day": 'Josefstag', 'Palm Sunday': 'Palmsonntag', 'Christmas Holiday': 'Weihnachten', Thanksgiving: 'Erntedankfest', 'Thanksgiving Day': 'Erntedankfest',
-  'Emancipation Day': 'Tag der Sklavenbefreiung', 'Abolition Day': 'Tag der Sklavenbefreiung', "King's Birthday": 'Geburtstag des Königs', "King's Official Birthday": 'Geburtstag des Königs', "King's Day": 'Königstag',
-  'Armistice Day': 'Tag des Waffenstillstands', "Martyrs' Day": 'Tag der Märtyrer', "National Heroes' Day": 'Tag der Nationalhelden', 'National Heroes Day': 'Tag der Nationalhelden', "Heroes' Day": 'Tag der Helden',
-  "Mother's Day": 'Muttertag', "Father's Day": 'Vatertag', "Children's Day": 'Kindertag', 'Youth Day': 'Tag der Jugend', 'Family Day': 'Tag der Familie', 'Carnival Monday': 'Rosenmontag', 'Carnival Tuesday': 'Faschingsdienstag', 'Ash Wednesday': 'Aschermittwoch',
-  'Christmas Day (Orthodox)': 'Orthodoxes Weihnachten', 'Orthodox Christmas': 'Orthodoxes Weihnachten', 'Catholic Christmas Day': 'Weihnachten', 'Second day of Christmas': 'Zweiter Weihnachtstag', 'Statehood Day': 'Tag der Staatlichkeit',
-  'Unity Day': 'Tag der Einheit', 'Columbus Day': 'Kolumbus-Tag', 'Africa Day': 'Afrikatag', 'Memorial Day': 'Gedenktag', 'Remembrance Day': 'Gedenktag', 'Veterans Day': 'Tag der Veteranen', 'Armed Forces Day': 'Tag der Streitkräfte', 'Army Day': 'Tag der Armee',
-  "Workers' Day": 'Tag der Arbeit', "Worker's Day": 'Tag der Arbeit', 'National Holiday': 'Nationalfeiertag', 'Freedom Day': 'Tag der Freiheit', "Presidents' Day": 'Präsidententag', 'Presidents Day': 'Präsidententag', 'Midsummer Eve': 'Mittsommerabend', 'Midsummer Day': 'Mittsommer',
-  'Saint Peter and Saint Paul': 'Peter und Paul', 'Assumption of Mary': 'Mariä Himmelfahrt', Assumption: 'Mariä Himmelfahrt', "Saint Patrick's Day": 'St. Patrick’s Day', "Saint George's Day": 'Georgstag', 'Clean Monday': 'Reiner Montag', 'Green Monday': 'Reiner Montag', Annunciation: 'Mariä Verkündigung',
-  "Buddha's Birthday": 'Buddhas Geburtstag', 'Mid-Autumn Festival': 'Mittherbstfest', 'Dragon Boat Festival': 'Drachenbootfest', 'Chinese New Year (Spring Festival)': 'Chinesisches Neujahr',
-};
-
 function offsetMinutes(tz, date) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(date).map((x) => [x.type, x.value]));
   return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(date / 6e4) * 6e4) / 6e4);
 }
 export function localTime(tz, date = new Date()) {
   const diff = offsetMinutes(tz, date) - offsetMinutes('Europe/Berlin', date), a = Math.abs(diff);
-  const span = `${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, '0')}` : ''} Std.`;
+  const span = [a >= 60 && `${Math.floor(a / 60)}h`, a % 60 && `${a % 60}m`].filter(Boolean).join(' ');
   return {
-    clock: new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(date),
-    day: new Intl.DateTimeFormat('de-DE', { timeZone: tz, weekday: 'long' }).format(date),
-    diff, text: diff ? `${span} ${diff > 0 ? 'vor' : 'hinter'} Deutschland` : 'Gleiche Zeit wie in Deutschland',
+    clock: new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(date),
+    day: new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long' }).format(date),
+    diff, text: diff ? `${span} ${diff > 0 ? 'ahead of' : 'behind'} Germany` : 'Same time as in Germany',
   };
 }
 
 // Deutsche Schukostecker passen in E und F, flache Eurostecker auch in die übrigen europäischen Typen
 export function plugAdvice(types) {
   const schuko = types.filter((t) => 'EF'.includes(t)).length;
-  if (schuko && types.every((t) => 'CEF'.includes(t))) return 'Deutsche Stecker passen.';
-  if (types.some((t) => 'CEF'.includes(t))) return 'Flache Eurostecker passen oft. Nimm sicherheitshalber einen Adapter mit.';
-  return 'Du brauchst einen Adapter.';
+  if (schuko && types.every((t) => 'CEF'.includes(t))) return 'German plugs fit.';
+  if (types.some((t) => 'CEF'.includes(t))) return 'Flat Europlugs often fit. Take an adapter to be safe.';
+  return 'You need an adapter.';
 }

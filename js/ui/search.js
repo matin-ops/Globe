@@ -19,14 +19,14 @@ export function Search({ countries, entries, onPick, theme }) {
   };
   return html`<div class="search" onFocusOut=${(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
     <label class="glass"><${Icon} name="search" size=${17} />
-      <input ref=${input} type="search" placeholder="Land suchen" autocomplete="off" spellcheck="false" role="combobox" aria-expanded=${show ? 'true' : 'false'} aria-controls="results"
+      <input ref=${input} type="search" placeholder="Search countries" autocomplete="off" spellcheck="false" role="combobox" aria-expanded=${show ? 'true' : 'false'} aria-controls="results"
         aria-activedescendant=${show && results.length ? `r${results[active]?.id}` : null}
         value=${query} onFocus=${() => setOpen(true)} onKeyDown=${keys} onInput=${(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }} /></label>
     ${show && html`<ul id="results" class="glass" role="listbox">
       ${results.map(({ id, c }, i) => { const e = entries[id]; return html`<li key=${id} id=${`r${id}`} role="option" aria-selected=${i === active ? 'true' : 'false'}
         onPointerDown=${(ev) => ev.preventDefault()} onClick=${() => pick(id)}><${Flag} country=${c} /><span>${c.name}</span>
         ${e?.visited ? html`<${Dot} color=${VISITED_COLOR[theme]} />` : e?.wish && html`<${Dot} color=${WISH[e.wish].color} />`}</li>`; })}
-      ${!results.length && html`<li class="none">Kein Land gefunden</li>`}
+      ${!results.length && html`<li class="none">No country found</li>`}
     </ul>`}
   </div>`;
 }

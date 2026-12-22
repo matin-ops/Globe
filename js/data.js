@@ -1,36 +1,36 @@
 // Lädt die Länderdaten und stellt Texte und Farben für Kategorien bereit.
 const WARNINGS_LIVE = 'https://raw.githubusercontent.com/matin-ops/globe/main/data/warnings.json';
 
-export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const MONTHS_SHORT = MONTHS.map((m) => m.slice(0, 3));
-export const CONTINENTS = ['Europa', 'Asien', 'Afrika', 'Nordamerika', 'Südamerika', 'Ozeanien'];
+export const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania'];
 
 export const WISH = {
-  want: { label: 'Will ich bereisen', short: 'Wunschliste', color: '#12A370' },
-  neutral: { label: 'Unentschieden', short: 'Unentschieden', color: '#E0A100' },
-  no: { label: 'Kein Interesse', short: 'Kein Interesse', color: '#7D8896' },
+  want: { label: 'Want to visit', short: 'Wishlist', color: '#12A370' },
+  neutral: { label: 'Undecided', short: 'Undecided', color: '#E0A100' },
+  no: { label: 'Not interested', short: 'Not interested', color: '#7D8896' },
 };
 export const VISITED_COLOR = { light: '#6B4FD8', dark: '#8E78F0' };
 
 export const BUDGET = [
-  { label: 'Günstig', sign: '€', color: '#FBD9A5' },
-  { label: 'Mittel', sign: '€€', color: '#EE9A3A' },
-  { label: 'Teuer', sign: '€€€', color: '#A8480B' },
+  { label: 'Cheap', sign: '€', color: '#FBD9A5' },
+  { label: 'Mid-range', sign: '€€', color: '#EE9A3A' },
+  { label: 'Expensive', sign: '€€€', color: '#A8480B' },
 ];
 export const VISA = {
-  eu: { label: 'Freizügigkeit, unbegrenzt', color: '#0B7A55' },
-  free: { label: 'Visumfrei', color: '#5CC79C' },
-  eta: { label: 'Online-Genehmigung (z. B. ESTA)', color: '#D8E3A0' },
-  arrival: { label: 'Visum bei Einreise', color: '#F6CE73' },
-  evisa: { label: 'E-Visum vorab', color: '#EA9A4E' },
-  visa: { label: 'Visum vor der Reise', color: '#A94A2A' },
+  eu: { label: 'Free movement, no limit', color: '#0B7A55' },
+  free: { label: 'Visa-free', color: '#5CC79C' },
+  eta: { label: 'Online permit (e.g. ESTA)', color: '#D8E3A0' },
+  arrival: { label: 'Visa on arrival', color: '#F6CE73' },
+  evisa: { label: 'E-visa in advance', color: '#EA9A4E' },
+  visa: { label: 'Visa before travel', color: '#A94A2A' },
 };
 export const SPEED = [
-  { min: 0, label: 'unter 20 Mbit/s', word: 'Langsam', color: '#E7DDF7' },
-  { min: 20, label: '20 bis 50', word: 'Mäßig', color: '#C3A9EC' },
-  { min: 50, label: '50 bis 100', word: 'Solide', color: '#9B74DC' },
-  { min: 100, label: '100 bis 200', word: 'Sehr gut', color: '#7444C0' },
-  { min: 200, label: 'über 200', word: 'Blitzschnell', color: '#4A1F8F' },
+  { min: 0, label: 'under 20 Mbps', word: 'Slow', color: '#E7DDF7' },
+  { min: 20, label: '20 to 50', word: 'Fair', color: '#C3A9EC' },
+  { min: 50, label: '50 to 100', word: 'Good', color: '#9B74DC' },
+  { min: 100, label: '100 to 200', word: 'Fast', color: '#7444C0' },
+  { min: 200, label: 'over 200', word: 'Very fast', color: '#4A1F8F' },
 ];
 export const speedClass = (mbps) => SPEED.findLast((s) => mbps >= s.min);
 
@@ -54,26 +54,26 @@ export function temperature(country, month) {
 }
 
 export function visaText(country) {
-  if (!country.visa) return country.a2 === 'DE' ? 'Deutscher Pass' : 'Keine Angabe';
+  if (!country.visa) return country.a2 === 'DE' ? 'German passport' : 'No data';
   const [type, stay] = country.visa;
   return VISA[type].label + (stay ? ` · ${stay}` : '');
 }
 
-export const formatDate = (iso) => iso.split('-').reverse().join('.');
+export const formatDate = (iso) => { const [y, m, d] = iso.split('-'); return `${+d} ${MONTHS_SHORT[m - 1]} ${y}`; };
 
 const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 export function search(countries, query, limit = 8) {
   const q = plain(query.trim());
   if (!q) return [];
   const rank = (c) => {
-    const names = [c.name, c.en].map(plain);
+    const names = [c.name, c.de].map(plain); // der deutsche Name bleibt suchbar
     if (names.some((n) => n.startsWith(q))) return 0;
     if (names.some((n) => n.split(/[\s-]+/).some((w) => w.startsWith(q)))) return 1;
-    if (plain(c.alias ?? '').split(' ').some((w) => w.startsWith(q)) || c.a3.toLowerCase() === q) return 2;
+    if (` ${plain(c.alias ?? '')}`.includes(` ${q}`) || c.a3.toLowerCase() === q) return 2;
     return names.some((n) => n.includes(q)) ? 3 : 9;
   };
   return Object.entries(countries).map(([id, c]) => ({ id, c, r: rank(c) })).filter((x) => x.r < 9)
-    .sort((a, b) => a.r - b.r || Number(!!a.c.territory) - Number(!!b.c.territory) || a.c.name.localeCompare(b.c.name, 'de')).slice(0, limit);
+    .sort((a, b) => a.r - b.r || Number(!!a.c.territory) - Number(!!b.c.territory) || a.c.name.localeCompare(b.c.name, 'en')).slice(0, limit);
 }
 
 async function json(url, options) {

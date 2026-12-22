@@ -30,7 +30,7 @@ export const Legend = ({ items }) => html`<ul class="legend">${items.map((i) => 
 
 // Zwölf Monate als Leiste, ideale Monate gefüllt, der gewählte umrandet
 export const MonthStrip = ({ months, current, temps }) => html`
-  <ol class="strip" aria-label=${`Ideal: ${months.map((m) => MONTHS[m]).join(', ') || 'keine Angabe'}`}>
+  <ol class="strip" aria-label=${`Ideal: ${months.map((m) => MONTHS[m]).join(', ') || 'no data'}`}>
     ${MONTHS_SHORT.map((m, i) => html`<li key=${m} title=${MONTHS[i]} class=${(months.includes(i) ? 'on ' : '') + ([].concat(current).includes(i) ? 'now' : '')}>
       <span>${m[0]}</span>${temps && html`<b>${temps[i]}°</b>`}</li>`)}
   </ol>`;

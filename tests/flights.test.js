@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildNet, compact, directCities, directCountries, duration, findPlace, flightSearchUrl, reachCountry, reachability, searchPlaces, stopovers, tripFor, flightRatings } from '../js/flights.js';
-import { germanCity } from '../js/cities.js';
+import { cityName, germanName } from '../js/cities.js';
 import { Store } from '../js/store.js';
 
 // Frei erfundene Beispieldaten im Aufbau der Quelle. Orte und Zeiten sind ausgedacht.
@@ -36,7 +36,7 @@ test('Verkleinern lässt unbrauchbare Strecken weg und fasst doppelte zusammen',
   assert.deepEqual(small.airports.AA1[5].map((r) => r[0]), ['BB1', 'CC1', 'DD1', 'ZZ1']);
   assert.deepEqual(small.airports.AA1[5][0], ['BB1', 65, ['X1', 'X7']]);
   assert.equal(small.airports.KUB, undefined);
-  for (const bad of [null, {}, [], { AA1: 'x' }]) assert.throws(() => compact(bad), /unerwartetes Format/);
+  for (const bad of [null, {}, [], { AA1: 'x' }]) assert.throws(() => compact(bad), /unexpected format/);
 });
 
 test('Flughäfen derselben Stadt gehören zusammen, gleichnamige ferne Orte nicht', () => {
@@ -53,7 +53,7 @@ test('direkte Ziele: schnellste Verbindung je Stadt, Gruppen nach Flugzeit', () 
   assert.deepEqual(directCities(net, place('AA1')).map((d) => d.min), [60, 70, 120, 150]);
   assert.deepEqual(directCountries(net, place('@AA1')).map((c) => [c.a2, c.trip]), [['KH', 'day'], ['TH', 'day'], ['MM', 'weekend'], ['SG', 'weekend']]);
   assert.deepEqual([90, 91, 180, 181].map(tripFor), ['day', 'weekend', 'weekend', 'long']);
-  assert.deepEqual([duration(60), duration(785)], ['1:00\u00a0h', '13:05\u00a0h']);
+  assert.deepEqual([duration(60), duration(785), duration(45)], ['1h', '13h\u00a05m', '45m']);
 });
 
 test('Zwischenstopps: Flugzeit, Umweg, gemeinsame Airline und Flughafenwechsel', () => {
@@ -82,17 +82,29 @@ test('Erreichbarkeit eines Landes: direkt vor Umstieg, höchstens ein Stopp', ()
 });
 
 test('Ortssuche: Kürzel, Stadt und Land', () => {
-  const find = (q) => searchPlaces(net, q, (a2) => ({ TH: 'Thailand', AU: 'Australien' })[a2] ?? a2).map((p) => p.id);
+  const find = (q) => searchPlaces(net, q, (a2) => ({ TH: ['Thailand', 'Thailand'], AU: ['Australia', 'Australien'] })[a2] ?? [a2]).map((p) => p.id);
   assert.deepEqual(find('altst'), ['@AA1', 'AA1', 'AA2']);
   assert.deepEqual(find('aa2'), ['AA2', '@AA1', 'AA1']);
-  assert.deepEqual(find('austr'), ['@EE1']);
+  assert.deepEqual([find('australia'), find('australien')], [['@EE1'], ['@EE1']]);
   assert.deepEqual(find(' '), []);
-  assert.deepEqual([germanCity('Munich', 'DE'), germanCity('Athens', 'GR'), germanCity('Athens', 'US'), germanCity('Mulhouse, France/Basel', 'CH')], ['München', 'Athen', 'Athens', 'Basel']);
+});
+
+test('Ortsnamen: englisch angezeigt, deutsch auffindbar', () => {
+  assert.deepEqual([cityName('Munich', 'DE'), cityName('Thira', 'GR'), cityName('Mulhouse, France/Basel', 'CH')], ['Munich', 'Santorini', 'Basel']);
+  assert.deepEqual([germanName('Munich', 'DE'), germanName('Athens', 'GR'), germanName('Athens', 'US')], ['München', 'Athen', 'Athens']);
+  const net = buildNet(compact({
+    LIS: airport('Lisbon', 'PT', -9, 39, { MXP: [160, 'X1'], CPH: [220, 'X1'] }), MXP: airport('Milan', 'IT', 9, 45, { WMI: [130, 'X1'] }), CPH: airport('Copenhagen', 'DK', 12.6, 55.6, {}),
+    WAW: airport('Warsaw', 'PL', 21, 52.2, { LIS: [250, 'X1'] }), WMI: airport('Modlin', 'PL', 20.7, 52.5, { MXP: [130, 'X1'] }), MUC: airport('Munich', 'DE', 11.8, 48.4, { LIS: [185, 'X1'] }),
+  }));
+  const first = (q) => searchPlaces(net, q, () => [])[0]?.name;
+  assert.deepEqual(['Lissabon', 'Mailand', 'Kopenhagen', 'Warschau', 'münchen', 'Lisbon'].map(first), ['Lisbon', 'Milan', 'Copenhagen', 'Warsaw', 'Munich', 'Lisbon']);
+  assert.deepEqual(findPlace(net, '@WAW').airports.sort(), ['WAW', 'WMI']); // Vorortflughafen gehört weiter zur Stadt
 });
 
 test('Link zur Flugsuche', () => {
   const url = new URL(flightSearchUrl('AA1', 'BB1'));
   assert.deepEqual([url.host, url.searchParams.get('q')], ['www.google.com', 'Flights from AA1 to BB1']);
+  assert.deepEqual([url.searchParams.get('hl'), url.searchParams.get('curr')], ['en', 'EUR']);
 });
 
 test('Basis bleibt gespeichert, wandert mit dem Export und die neuere gewinnt', () => {
@@ -122,7 +134,7 @@ test('Bewertung für den Zielfinder: direkt vor Stopp, ohne Flughafen keine Wert
   assert.equal(r[1].value, 1);
   assert.equal(r[2].value, 1);
   assert.ok(r[3].value < r[2].value && r[3].value > 0.6);
-  assert.match(r[3].text, /einem Stopp/);
+  assert.match(r[3].text, /^flight with one stop \(5h\)$/);
   assert.equal(r[4].value, 0); // nur über ein Land mit Reisewarnung
   assert.equal(r[5], undefined);
 });

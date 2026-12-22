@@ -52,8 +52,8 @@ export function mergeCountries(mine, other) {
 
 export function parseBackup(text) {
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error('Das ist keine gültige Sicherungsdatei.'); }
-  if (data?.app !== 'mein-globus' || !data.profiles) throw new Error('Diese Datei stammt nicht aus „mein globus“.');
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a valid backup file.'); }
+  if (data?.app !== 'mein-globus' || !data.profiles) throw new Error('This file does not come from “my globe”.');
   return cleanProfiles(data.profiles);
 }
 
@@ -128,7 +128,7 @@ export class Store {
   save() {
     try {
       this.storage.setItem(KEY, JSON.stringify({ v: 2, active: this.active, theme: this.theme, profiles: this.profiles }));
-    } catch { this.onError('Speichern nicht möglich. Bitte sichere deine Daten über „Export“.'); }
+    } catch { this.onError('Could not save. Please back up your data with “Export to file”.'); }
     this.emit();
   }
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }

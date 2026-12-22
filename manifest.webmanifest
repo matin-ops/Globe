@@ -1,7 +1,7 @@
 {
-  "name": "mein globus. Reiseplaner",
-  "short_name": "mein globus",
-  "lang": "de",
+  "name": "my globe. Travel planner",
+  "short_name": "my globe",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

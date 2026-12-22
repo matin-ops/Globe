@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>mein globus. Reiseplaner</title>
-<meta name="description" content="Persönlicher Reiseplaner auf einem Globus: besuchte Länder, Wunschziele, Reisezeit, Budget, Internet, Visum und Reisewarnungen.">
+<title>my globe. Travel planner</title>
+<meta name="description" content="A personal travel planner on a globe: visited countries, wishlist, best time to visit, budget, internet, visas and travel warnings.">
 <meta name="theme-color" content="#DCE9F6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -24,10 +24,10 @@
 <link rel="stylesheet" href="css/flights.css">
 </head>
 <body>
-<div id="app"><p class="boot" id="boot">Globus wird geladen …</p></div>
-<noscript><p class="boot">Diese App braucht JavaScript.</p></noscript>
+<div id="app"><p class="boot" id="boot">Loading the globe…</p></div>
+<noscript><p class="boot">This app needs JavaScript.</p></noscript>
 <script>
-  if (location.protocol === 'file:') document.getElementById('boot').textContent = 'Bitte über eine Webadresse öffnen, z. B. GitHub Pages. Direkt aus dem Dateiordner kann der Browser die Länderdaten nicht laden.';
+  if (location.protocol === 'file:') document.getElementById('boot').textContent = 'Please open this page from a web address, e.g. GitHub Pages. The browser cannot load the country data straight from a folder.';
 </script>
 <script type="module" src="js/app.js"></script>
 </body>

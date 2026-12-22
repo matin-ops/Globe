@@ -31,10 +31,10 @@ function Tooltip({ hover, data, warnings, view, hit, note }) {
   const level = warnings.countries[hover.id]?.[0], t = temperature(c, view.month);
   return html`<div class=${`tip${hover.y < 110 ? ' below' : ''}`} style=${{ left: `${hover.x}px`, top: `${hover.y}px` }}>
     <b>${c.name}</b><span>${visaText(c)}</span>
-    ${hit && html`<span>Platz ${hit.place} · ${hit.score} Punkte</span>`}
+    ${hit && html`<span>Rank ${hit.place} · Score ${hit.score}</span>`}
     ${note && html`<span>${note}</span>`}
-    ${view.mode === 'best' && !hit && html`<span>Ø ${t.value} °C im ${MONTHS[view.month]}${t.estimated ? ' (geschätzt)' : ''}</span>`}
-    ${level > 0 && html`<span class="warn">${level === 2 ? 'Reisewarnung' : 'Teilreisewarnung'}</span>`}
+    ${view.mode === 'best' && !hit && html`<span>Avg. ${t.value}°C in ${MONTHS[view.month]}${t.estimated ? ' (estimated)' : ''}</span>`}
+    ${level > 0 && html`<span class="warn">${level === 2 ? 'Travel warning' : 'Partial travel warning'}</span>`}
   </div>`;
 }
 
@@ -43,7 +43,7 @@ function BackupMenu({ store, notify }) {
   const file = useRef();
   const save = () => {
     const url = URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `mein-globus-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = Object.assign(document.createElement('a'), { href: url, download: `my-globe-${new Date().toISOString().slice(0, 10)}.json` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setOpen(false);
@@ -53,26 +53,26 @@ function BackupMenu({ store, notify }) {
     e.target.value = '';
     setOpen(false);
     if (!f) return;
-    try { store.importBackup(await f.text()); notify('Import fertig. Beide Stände wurden zusammengeführt.'); } catch (err) { notify(err.message); }
+    try { store.importBackup(await f.text()); notify('Import complete. Both versions have been merged.'); } catch (err) { notify(err.message); }
   };
   return html`<div class="menu" onFocusOut=${(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)} onKeyDown=${(e) => e.key === 'Escape' && setOpen(false)}>
-    <button class="round glass" aria-label="Daten sichern oder übertragen" title="Daten sichern oder übertragen" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}><${Icon} name="download" /></button>
+    <button class="round glass" aria-label="Back up or transfer data" title="Back up or transfer data" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}><${Icon} name="download" /></button>
     ${open && html`<div class="glass">
-      <button onClick=${save}><${Icon} name="download" />Export als Datei</button>
-      <button onClick=${() => file.current.click()}><${Icon} name="upload" />Import aus Datei</button>
-      <p>Damit überträgst du deinen Stand zwischen Handy und Laptop. Beim Import geht nichts verloren, pro Land gilt die neuere Änderung.</p>
+      <button onClick=${save}><${Icon} name="download" />Export to file</button>
+      <button onClick=${() => file.current.click()}><${Icon} name="upload" />Import from file</button>
+      <p>Use this to move your data between phone and laptop. An import never deletes anything. For each country, the newer change is kept.</p>
     </div>`}
     <input ref=${file} type="file" accept=".json,application/json" hidden onChange=${load} />
   </div>`;
 }
 
-const SUMMARY = [['visited', 'Besucht'], ['want', 'Wunschliste'], ['neutral', 'Unentschieden'], ['no', 'Kein Interesse'], ['open', 'Noch offen']];
-const Summary = ({ stats, theme, onPick }) => html`<div class="summary glass" role="group" aria-label="Überblick">
+const SUMMARY = [['visited', 'Visited'], ['want', 'Wishlist'], ['neutral', 'Undecided'], ['no', 'Not interested'], ['open', 'Unmarked']];
+const Summary = ({ stats, theme, onPick }) => html`<div class="summary glass" role="group" aria-label="Overview">
   ${SUMMARY.map(([key, label]) => html`<button key=${key} onClick=${() => onPick(key)}>
     <b>${stats[key]}</b><span><i class=${`dot${key === 'open' ? ' hollow' : ''}`} style=${{ background: key === 'visited' ? VISITED_COLOR[theme] : WISH[key]?.color }}></i>${label}</span></button>`)}
 </div>`;
 
-const TABS = [['map', 'globe', 'Globus'], ['explore', 'layers', 'Ansichten'], ['finder', 'finder', 'Zielfinder'], ['flights', 'plane', 'Flüge'], ['mine', 'list', 'Meine Länder', 'Länder']];
+const TABS = [['map', 'globe', 'Globe'], ['explore', 'layers', 'Map views'], ['finder', 'finder', 'Finder'], ['flights', 'plane', 'Flights'], ['mine', 'list', 'My countries', 'Countries']];
 
 function App({ store, core }) {
   const mobile = useMobile();
@@ -166,12 +166,12 @@ function App({ store, core }) {
   const items = finding ? finderLegend(theme) : flights.legend ?? legend(view.mode, theme);
 
   return html`
-    <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globus. Pfeiltasten drehen, Plus und Minus zoomen. Länder findest du über die Suche."></canvas>
+    <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globe. Use the arrow keys to rotate, plus and minus to zoom. Use the search to find countries."></canvas>
     <header class="top">
-      <div class="brand">mein globus.</div>
+      <div class="brand">my globe.</div>
       <${Search} countries=${core.countries} entries=${entries} onPick=${open} theme=${theme} />
       <div class="actions">
-        <button class="round glass" aria-label=${theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} title=${theme === 'dark' ? 'Helles Design' : 'Dunkles Design'} onClick=${() => store.setTheme(theme === 'dark' ? 'light' : 'dark')}><${Icon} name=${theme === 'dark' ? 'sun' : 'moon'} /></button>
+        <button class="round glass" aria-label=${theme === 'dark' ? 'Light theme' : 'Dark theme'} title=${theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick=${() => store.setTheme(theme === 'dark' ? 'light' : 'dark')}><${Icon} name=${theme === 'dark' ? 'sun' : 'moon'} /></button>
         <${BackupMenu} store=${store} notify=${setToast} />
       </div>
     </header>
@@ -183,20 +183,20 @@ function App({ store, core }) {
     ${!mobile && selected && html`<aside class="detail glass"><div class="scroll" ref=${detail}>${country}</div></aside>`}
 
     <div class=${`zoom glass${selected ? ' shifted' : ''}`}>
-      <button aria-label="Hineinzoomen" onClick=${() => globe.current.zoomBy(1.6)}><${Icon} name="plus" /></button>
-      <button aria-label="Herauszoomen" onClick=${() => globe.current.zoomBy(1 / 1.6)}><${Icon} name="minus" /></button>
-      <button aria-label="Ansicht zurücksetzen" onClick=${() => globe.current.reset()}><${Icon} name="target" /></button>
+      <button aria-label="Zoom in" onClick=${() => globe.current.zoomBy(1.6)}><${Icon} name="plus" /></button>
+      <button aria-label="Zoom out" onClick=${() => globe.current.zoomBy(1 / 1.6)}><${Icon} name="minus" /></button>
+      <button aria-label="Reset view" onClick=${() => globe.current.reset()}><${Icon} name="target" /></button>
     </div>
 
     <div class=${`bottom${selected ? ' shifted' : ''}`}>
       ${mobile && !sheet && items.length > 0 && html`<div class="mini glass"><${Legend} items=${items} />
-        ${special && html`<button class="textbtn" onClick=${() => setSpecial(null)}>${finding ? 'Zielfinder' : 'Flüge'} ausblenden</button>`}</div>`}
+        ${special && html`<button class="textbtn" onClick=${() => setSpecial(null)}>Hide ${finding ? 'finder' : 'flights'}</button>`}</div>`}
       ${showMonth && html`<${MonthBar} view=${view} setView=${setView} />`}
       ${!mobile && html`<${Summary} stats=${stats} theme=${theme} onPick=${pickSummary} />`}
     </div>
 
     ${mobile && html`
-      ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Schließen" onClick=${close}></button>
+      ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Close" onClick=${close}></button>
         <div class="scroll" ref=${selected ? detail : side}>${country || panel}</div></section>`}
       <nav class="tabs glass">${TABS.map(([id, icon, label, short]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${short ?? label}</button>`)}</nav>`}
     ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} hit=${finding && result.items.find((x) => x.id === hover?.id)} note=${flights.note(hover?.id)} />`}
@@ -212,5 +212,5 @@ try {
   render(html`<${App} store=${new Store(storage)} core=${core} />`, root);
 } catch (err) {
   console.error(err);
-  root.innerHTML = '<p class="boot">Die Karte konnte nicht geladen werden. Bitte lade die Seite neu.</p>';
+  root.innerHTML = '<p class="boot">The map could not be loaded. Please reload the page.</p>';
 }

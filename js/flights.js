@@ -1,10 +1,10 @@
 // Flugdaten: laden, verkleinern, im Browser merken und auswerten. Ohne Oberfläche, ohne Karte.
-import { germanCity } from './cities.js';
+import { cityName, germanName } from './cities.js';
 
 const SOURCE = 'https://raw.githubusercontent.com/Jonty/airline-route-data/main/airline_routes.json';
 const HISTORY = 'https://api.github.com/repos/Jonty/airline-route-data/commits?path=airline_routes.json&per_page=1';
 export const SOURCE_PAGE = 'https://github.com/Jonty/airline-route-data';
-export const DOWNLOAD_MB = '1,5'; // gemessen am 22.12.2026: 1,44 MB gepackt übertragen
+export const DOWNLOAD_MB = '1.5'; // gemessen am 22.12.2026: 1,44 MB gepackt übertragen
 export const KNOWN_DATE = '2026-09-25'; // älter kann die Quelle nicht sein, falls ihr Datum nicht abrufbar ist
 const RAW_BYTES = 22950294; // entpackt, nur für die Fortschrittsanzeige
 const FORMAT = 1; // erhöhen, wenn sich der Aufbau von compact() ändert
@@ -45,7 +45,7 @@ export function compact(raw, date = null) {
     }
     from[5] = [...routes.values()];
   }
-  if (!Object.values(airports).some((a) => a[5].length)) throw new Error('Die Flugdaten haben ein unerwartetes Format. Die Quelle wurde vermutlich umgebaut.');
+  if (!Object.values(airports).some((a) => a[5].length)) throw new Error('The flight data has an unexpected format. The source has probably changed.');
   return { format: FORMAT, date, loaded: new Date().toISOString().slice(0, 10), airlines, airports };
 }
 
@@ -60,7 +60,8 @@ export function buildNet({ date, loaded, airlines, airports: list }) {
     const [name, country, lat, lon, title, routes] = list[code];
     // Der Flughafen Basel liegt in Frankreich, wer dort landet, will aber in der Regel in die Schweiz
     const a2 = code === 'BSL' ? 'CH' : country;
-    airports[code] = { code, a2, title, ll: [lon, lat], name: germanCity(name, country), en: name, routes: routes.map(([to, min, by]) => ({ to, min, by })) };
+    const clean = cityName(name, country);
+    airports[code] = { code, a2, title, ll: [lon, lat], name: clean, also: [name, germanName(clean, a2)], routes: routes.map(([to, min, by]) => ({ to, min, by })) };
   }
   for (const a of Object.values(airports).sort((x, y) => y.routes.length - x.routes.length)) {
     const key = `${a.a2}:${a.name}`, near = groups.get(key) ?? [];
@@ -88,16 +89,16 @@ export function findPlace(net, id) {
 
 const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 
-// Städte zuerst, bei mehreren Flughäfen danach auch einzeln wählbar. countryName(a2) liefert den deutschen Namen.
-export function searchPlaces(net, query, countryName, limit = 8) {
+// Städte zuerst, bei mehreren Flughäfen danach auch einzeln wählbar. countryNames(a2) liefert alle Namen des Landes.
+export function searchPlaces(net, query, countryNames, limit = 8) {
   const q = plain(query.trim());
   if (!q) return [];
   const hits = [];
   for (const city of net.cities) {
-    const names = city.airports.flatMap((c) => [net.airports[c].name, net.airports[c].en, net.airports[c].title]).map(plain);
+    const names = city.airports.flatMap((c) => [net.airports[c].name, ...net.airports[c].also, net.airports[c].title]).map(plain);
     const code = city.airports.find((c) => c.toLowerCase() === q);
     const rank = code ? 0 : plain(city.name).startsWith(q) || names.some((n) => n.startsWith(q)) ? 1
-      : names.some((n) => n.split(/[\s(/-]+/).some((w) => w.startsWith(q))) ? 2 : plain(countryName(city.a2)).startsWith(q) ? 3 : 9;
+      : names.some((n) => n.split(/[\s(/-]+/).some((w) => w.startsWith(q))) ? 2 : countryNames(city.a2).some((n) => plain(n).startsWith(q)) ? 3 : 9;
     if (rank < 9) hits.push({ city, rank, code });
   }
   hits.sort((a, b) => a.rank - b.rank || b.city.routes - a.city.routes);
@@ -113,12 +114,15 @@ export function searchPlaces(net, query, countryName, limit = 8) {
 /* ---------- Auswerten ---------- */
 
 export const TRIPS = [
-  { id: 'day', label: 'Tagesausflug', hint: 'bis 1:30 h Flug', max: 90 },
-  { id: 'weekend', label: 'Wochenende', hint: 'bis 3 h Flug', max: 180 },
-  { id: 'long', label: 'Längerer Trip', hint: 'über 3 h Flug', max: Infinity },
+  { id: 'day', label: 'Day trip', hint: 'Flights up to 1h 30m', max: 90 },
+  { id: 'weekend', label: 'Weekend', hint: 'Flights up to 3h', max: 180 },
+  { id: 'long', label: 'Longer trip', hint: 'Flights over 3h', max: Infinity },
 ];
 export const tripFor = (min) => TRIPS.find((t) => min <= t.max).id;
-export const duration = (min) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')}\u00a0h`;
+export function duration(min) {
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return [h && `${h}h`, (m || !h) && `${m}m`].filter(Boolean).join('\u00a0');
+}
 
 // Alle direkt erreichbaren Städte mit der jeweils schnellsten Verbindung, nach Flugzeit sortiert
 export function directCities(net, place) {
@@ -202,20 +206,20 @@ export function flightRatings(net, place, countries, avoid) {
   const reach = reachability(net, place, { avoid }), served = new Set(Object.values(net.airports).map((a) => a.a2)), out = {};
   for (const [id, { a2 }] of Object.entries(countries)) {
     const hit = reach[a2];
-    if (a2 === place.a2) out[id] = { value: 1, text: 'du bist schon im Land', short: 'Schon dort' };
+    if (a2 === place.a2) out[id] = { value: 1, text: 'no flight needed', short: 'Already there' };
     else if (hit) {
       const time = duration(hit.min);
       out[id] = {
         value: Math.max(0, Math.min(1, 1 - (hit.min + hit.stops * 150 - 120) / 1080)),
-        text: hit.stops ? `${time} Flug mit einem Stopp` : `${time} Direktflug`, short: `${time}, ${hit.stops ? '1 Stopp' : 'direkt'}`,
+        text: `${hit.stops ? 'flight with one stop' : 'direct flight'} (${time})`, short: `${time}, ${hit.stops ? '1 stop' : 'direct'}`,
       };
-    } else if (served.has(a2)) out[id] = { value: 0, text: 'nur mit mehreren Stopps erreichbar', short: 'Mehrere Stopps' };
+    } else if (served.has(a2)) out[id] = { value: 0, text: 'several stops needed', short: 'Several stops' };
   }
   return out;
 }
 
 // Google Flights versteht Suchanfragen als Text. Preise und Termine zeigt erst die Suche dort.
-export const flightSearchUrl = (from, to) => `https://www.google.com/travel/flights?${new URLSearchParams({ q: `Flights from ${from} to ${to}`, hl: 'de', curr: 'EUR' })}`;
+export const flightSearchUrl = (from, to) => `https://www.google.com/travel/flights?${new URLSearchParams({ q: `Flights from ${from} to ${to}`, hl: 'en', curr: 'EUR' })}`;
 
 /* ---------- Laden und Merken ---------- */
 
@@ -248,7 +252,7 @@ async function download(onProgress) {
   try {
     alive();
     const res = await fetch(SOURCE, { signal: abort.signal });
-    if (!res.ok) throw new Error(`Die Datenquelle antwortet gerade nicht (Fehler ${res.status}). Versuch es später noch einmal.`);
+    if (!res.ok) throw new Error(`The data source is not responding right now (error ${res.status}). Please try again later.`);
     const reader = res.body.getReader(), chunks = [];
     for (let bytes = 0; ;) {
       const { done, value } = await reader.read();
@@ -259,8 +263,8 @@ async function download(onProgress) {
     }
     return await new Blob(chunks).text();
   } catch (err) {
-    if (err.message?.startsWith('Die Datenquelle')) throw err;
-    throw new Error('Die Flugdaten konnten nicht geladen werden. Prüfe deine Internetverbindung und versuch es noch einmal.');
+    if (err.message?.startsWith('The data source')) throw err;
+    throw new Error('The flight data could not be loaded. Check your internet connection and try again.');
   } finally { clearTimeout(timer); }
 }
 
@@ -268,7 +272,7 @@ async function download(onProgress) {
 export async function loadFlights(onProgress = () => {}) {
   const [text, date] = await Promise.all([download(onProgress), sourceDate()]);
   let raw;
-  try { raw = JSON.parse(text); } catch { throw new Error('Die Flugdaten sind unvollständig angekommen. Versuch es noch einmal.'); }
+  try { raw = JSON.parse(text); } catch { throw new Error('The flight data arrived incomplete. Please try again.'); }
   const data = compact(raw, date), net = buildNet(data);
   let saved = true;
   try {

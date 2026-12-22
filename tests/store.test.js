@@ -52,5 +52,5 @@ test('voller Speicher wird gemeldet statt verschluckt', () => {
   let message;
   const store = new Store({ getItem: () => null, setItem() { throw new Error('voll'); } }, { onError: (m) => { message = m; } });
   store.update('620', { wish: 'want' });
-  assert.match(message, /Speichern nicht möglich/);
+  assert.match(message, /Could not save/);
 });
