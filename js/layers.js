@@ -12,6 +12,7 @@ export const MODES = [
 export const OVERLAYS = [
   { id: 'warn', icon: 'alert', label: 'Travel warnings' },
   { id: 'hazard', icon: 'wind', label: 'Natural hazards' },
+  { id: 'cities', icon: 'pin', label: 'Nomad cities' },
   { id: 'labels', icon: 'type', label: 'Country names' },
 ];
 
@@ -55,6 +56,14 @@ export function legend(mode, theme) {
 
 export function buildModel({ data, warnings, entries, view, theme, selected }) {
   const { countries, meta } = data;
+  const cities = [];
+  for (const [id, c] of Object.entries(data.cities)) {
+    const e = entries[id], chosen = id === selected;
+    // Ohne Einblendung bleiben nur Städte im gewählten Land und die gewählte Stadt sichtbar
+    if (view.overlays.cities || chosen || c.c === selected) {
+      cities.push({ id, ll: c.ll, name: c.name, chosen, always: chosen || c.c === selected, color: e?.visited ? VISITED_COLOR[theme] : WISH[e?.wish]?.color });
+    }
+  }
   const { mode, month, overlays } = view;
   const colors = {}, badges = {};
   for (const id in countries) {
@@ -67,7 +76,8 @@ export function buildModel({ data, warnings, entries, view, theme, selected }) {
   }
   const marks = [];
   for (const id in countries) {
-    const chosen = id === selected;
+    // Hat das gewählte Land Städte, zeigen die schon, wo es hingeht. Regionen kämen ihnen nur in die Quere.
+    const chosen = id === selected && !cities.some((c) => c.id !== selected && data.cities[c.id].c === id);
     if (!countries[id].sub || !(chosen || mode === 'best')) continue;
     for (const r of countries[id].sub) {
       const on = r.m.includes(month);
@@ -75,7 +85,7 @@ export function buildModel({ data, warnings, entries, view, theme, selected }) {
     }
   }
   const regions = mode === 'regions' ? regionAnchors(data) : [];
-  return { fill: (id) => colors[id], badges, marks, regions, labels: overlays.labels, selected, theme };
+  return { fill: (id) => colors[id], badges, marks, cities, regions, labels: overlays.labels, selected, theme };
 }
 
 const anchors = new WeakMap();

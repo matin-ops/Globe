@@ -6,6 +6,8 @@ import { buildModel, legend } from './layers.js';
 import { Explore, MonthBar } from './ui/explore.js';
 import { Mine, statistics } from './ui/mine.js';
 import { Country } from './ui/country.js';
+import { City } from './ui/city.js';
+import { euro, isCity } from './city.js';
 import { Search } from './ui/search.js';
 import { Finder, useFinder } from './ui/finder.js';
 import { finderLegend, highlight } from './finder.js';
@@ -26,14 +28,14 @@ function useMobile() {
 
 function Tooltip({ hover, data, warnings, view, hit, note }) {
   if (!hover) return null;
-  const c = data.countries[hover.id];
+  const city = data.cities[hover.id], home = city?.c ?? hover.id, c = data.countries[home];
   if (!c) return null;
-  const level = warnings.countries[hover.id]?.[0], t = temperature(c, view.month);
+  const level = warnings.countries[home]?.[0], t = temperature(c, view.month);
   return html`<div class=${`tip${hover.y < 110 ? ' below' : ''}`} style=${{ left: `${hover.x}px`, top: `${hover.y}px` }}>
-    <b>${c.name}</b><span>${visaText(c)}</span>
+    <b>${city?.name ?? c.name}</b><span>${city ? `~${euro(city.cost)} a month · ${city.fixed} Mbps` : visaText(c)}</span>
     ${hit && html`<span>Rank ${hit.place} · Score ${hit.score}</span>`}
     ${note && html`<span>${note}</span>`}
-    ${view.mode === 'best' && !hit && html`<span>Avg. ${t.value}°C in ${MONTHS[view.month]}${t.estimated ? ' (estimated)' : ''}</span>`}
+    ${view.mode === 'best' && !hit && !city && html`<span>Avg. ${t.value}°C in ${MONTHS[view.month]}${t.estimated ? ' (estimated)' : ''}</span>`}
     ${level > 0 && html`<span class="warn">${level === 2 ? 'Travel warning' : 'Partial travel warning'}</span>`}
   </div>`;
 }
@@ -60,7 +62,7 @@ function BackupMenu({ store, notify }) {
     ${open && html`<div class="glass">
       <button onClick=${save}><${Icon} name="download" />Export to file</button>
       <button onClick=${() => file.current.click()}><${Icon} name="upload" />Import from file</button>
-      <p>Use this to move your data between phone and laptop. An import never deletes anything. For each country, the newer change is kept.</p>
+      <p>Use this to move your data between phone and laptop. An import never deletes anything. For each place, the newer change is kept.</p>
     </div>`}
     <input ref=${file} type="file" accept=".json,application/json" hidden onChange=${load} />
   </div>`;
@@ -78,7 +80,7 @@ function App({ store, core }) {
   const mobile = useMobile();
   const [, refresh] = useState(0);
   const [warnings, setWarnings] = useState(core.warnings);
-  const [view, patchView] = useState({ mode: 'mine', month: new Date().getMonth(), overlays: { warn: false, hazard: false, labels: false } });
+  const [view, patchView] = useState({ mode: 'mine', month: new Date().getMonth(), overlays: { warn: false, hazard: false, cities: true, labels: false } });
   const [tab, setTab] = useState(mobile ? 'map' : 'explore');
   const [filter, setFilter] = useState('visited');
   const [selected, setSelected] = useState(null);
@@ -86,7 +88,7 @@ function App({ store, core }) {
   const [toast, setToast] = useState(null);
   const canvas = useRef(), globe = useRef(), side = useRef(), detail = useRef();
   const setView = (patch) => patchView((v) => ({ ...v, ...patch }));
-  const { theme } = store, entries = store.countries;
+  const { theme } = store, entries = store.entries;
   // Zielfinder und Flugkarte bleiben auf dem Globus sichtbar, wenn das Blatt auf dem Handy zugeht
   const [special, setSpecial] = useState(null);
   useEffect(() => { if (tab !== 'map') setSpecial(['finder', 'flights'].includes(tab) ? tab : null); }, [tab]);
@@ -104,7 +106,7 @@ function App({ store, core }) {
       onSelect: (id) => {
         setHover(null); setSelected(id);
         // Auf dem Handy verdeckt das Blatt den unteren Teil, daher das Land in die Mitte holen
-        if (id && mobileQuery.matches) globe.current.flyTo(core.countries[id].ll);
+        if (id && mobileQuery.matches) globe.current.flyTo((core.cities[id] ?? core.countries[id]).ll);
       },
     });
     globe.current.setMap(core.map, core.countries);
@@ -120,14 +122,14 @@ function App({ store, core }) {
   }, [theme]);
   useEffect(() => {
     if (!finding) return globe.current.setModel(flights.decorate(buildModel({ data: core, warnings, entries, view, theme, selected })));
-    const model = buildModel({ data: core, warnings, entries, view: { ...view, mode: 'mine', month: period.from }, theme, selected });
+    const model = buildModel({ data: core, warnings, entries, view: { ...view, mode: 'mine', month: period.from, overlays: { ...view.overlays, cities: store.finder.scope === 'cities' } }, theme, selected });
     globe.current.setModel(highlight(model, result.items));
   }, [warnings, entries, view, theme, selected, finding, result, flights.decorate]);
   // Neuer Platz 1: kurz warten, damit der Globus beim Schieben der Regler ruhig bleibt
   const first = finding ? result.items[0] : null;
   useEffect(() => {
     if (!first || selected) return;
-    const timer = setTimeout(() => globe.current.flyTo(first.season.regions[0]?.ll ?? first.c.ll), 400);
+    const timer = setTimeout(() => globe.current.flyTo(first.ll), 400);
     return () => clearTimeout(timer);
   }, [first?.id]);
   useEffect(() => {
@@ -152,7 +154,11 @@ function App({ store, core }) {
   }, [mobile, sheet, selected, showMonth]);
 
   const stats = useMemo(() => statistics(core.countries, entries), [entries]);
-  const open = (id) => { setSelected(id); globe.current.showCountry(id); };
+  const open = (id) => {
+    setSelected(id);
+    if (isCity(id)) globe.current.flyTo(core.cities[id].ll, Math.max(3.4, globe.current.zoom)); else globe.current.showCountry(id);
+  };
+  const startFrom = (city) => { store.setBase(`@${city.iata[0]}`); flights.setUi({ view: 'base' }); setSelected(null); setTab('flights'); };
   const goTab = (t) => { setSelected(null); setTab(mobile && t === tab && !selected ? 'map' : t); };
   const pickSummary = (key) => { setFilter(key); setTab('mine'); setSelected(null); if (view.mode !== 'mine') setView({ mode: 'mine' }); };
   const close = () => { if (selected) setSelected(null); else setTab('map'); };
@@ -162,14 +168,15 @@ function App({ store, core }) {
   const finder = html`<${Finder} store=${store} period=${period} result=${result} entries=${entries} flightFrom=${flights.place?.name} onFlights=${() => setTab('flights')} onOpen=${open} />`;
   const flightPanel = html`<${FlightsPanel} flights=${flights} data=${core} warnings=${warnings} store=${store} view=${view} setView=${setView} onOpen=${open} theme=${theme} notify=${setToast} />`;
   const panel = { explore, mine, finder, flights: flightPanel }[tab];
-  const country = selected && html`<${Country} key=${selected} id=${selected} data=${core} entry=${store.get(selected)} warning=${warnings.countries[selected]} month=${view.month} finding=${finding && { period, result }} store=${store} onClose=${() => setSelected(null)} />`;
+  const shared = selected && { key: selected, id: selected, data: core, entry: store.get(selected), warning: warnings.countries[core.cities[selected]?.c ?? selected], month: view.month, finding: finding && { period, result }, store, onClose: () => setSelected(null) };
+  const details = selected && (isCity(selected) ? html`<${City} ...${shared} onCountry=${open} onBase=${startFrom} />` : html`<${Country} ...${shared} onOpen=${open} />`);
   const items = finding ? finderLegend(theme) : flights.legend ?? legend(view.mode, theme);
 
   return html`
     <canvas ref=${canvas} tabindex="0" role="application" aria-label="Globe. Use the arrow keys to rotate, plus and minus to zoom. Use the search to find countries."></canvas>
     <header class="top">
       <div class="brand">my globe.</div>
-      <${Search} countries=${core.countries} entries=${entries} onPick=${open} theme=${theme} />
+      <${Search} countries=${core.countries} cities=${core.cities} entries=${entries} onPick=${open} theme=${theme} />
       <div class="actions">
         <button class="round glass" aria-label=${theme === 'dark' ? 'Light theme' : 'Dark theme'} title=${theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick=${() => store.setTheme(theme === 'dark' ? 'light' : 'dark')}><${Icon} name=${theme === 'dark' ? 'sun' : 'moon'} /></button>
         <${BackupMenu} store=${store} notify=${setToast} />
@@ -180,7 +187,7 @@ function App({ store, core }) {
       <nav>${TABS.slice(1).map(([id, , label]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => setTab(id)}>${label}</button>`)}</nav>
       <div class="scroll" ref=${side}>${panel}</div>
     </aside>`}
-    ${!mobile && selected && html`<aside class="detail glass"><div class="scroll" ref=${detail}>${country}</div></aside>`}
+    ${!mobile && selected && html`<aside class="detail glass"><div class="scroll" ref=${detail}>${details}</div></aside>`}
 
     <div class=${`zoom glass${selected ? ' shifted' : ''}`}>
       <button aria-label="Zoom in" onClick=${() => globe.current.zoomBy(1.6)}><${Icon} name="plus" /></button>
@@ -197,7 +204,7 @@ function App({ store, core }) {
 
     ${mobile && html`
       ${sheet && html`<section class="sheet glass" key="sheet"><button class="grip" aria-label="Close" onClick=${close}></button>
-        <div class="scroll" ref=${selected ? detail : side}>${country || panel}</div></section>`}
+        <div class="scroll" ref=${selected ? detail : side}>${details || panel}</div></section>`}
       <nav class="tabs glass">${TABS.map(([id, icon, label, short]) => html`<button key=${id} aria-pressed=${tab === id ? 'true' : 'false'} onClick=${() => goTab(id)}><${Icon} name=${icon} size=${20} />${short ?? label}</button>`)}</nav>`}
     ${!mobile && html`<${Tooltip} hover=${hover} data=${core} warnings=${warnings} view=${view} hit=${finding && result.items.find((x) => x.id === hover?.id)} note=${flights.note(hover?.id)} />`}
     <div class="toast-area" role="status">${toast && html`<div class="toast">${toast}</div>`}</div>`;

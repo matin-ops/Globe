@@ -20,7 +20,7 @@ export function fitZoom(center, points) {
   return Math.min(3.6, Math.max(1, 0.82 / Math.max(0.05, Math.sin(angle))));
 }
 
-const recolor = (model, colors) => ({ ...model, fill: (id) => colors[id] ?? DIM[model.theme], regions: [], marks: model.selected ? model.marks : [] });
+const recolor = (model, colors) => ({ ...model, fill: (id) => colors[id] ?? DIM[model.theme], regions: [], cities: model.cities.filter((c) => c.always), marks: model.selected ? model.marks : [] });
 
 // Basis: ein Bogen zum schnellsten Ziel je Land. Im gewählten Land zu allen Zielen.
 export function baseModel(model, { place, countries, home, focus, idOf }) {

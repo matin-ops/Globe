@@ -23,14 +23,14 @@ Danach http://localhost:8000 öffnen. Tests laufen mit `npm test`.
 | `js/layers.js` | Kartenansichten: Farben, Marker, Legenden |
 | `js/store.js` | Persönliche Daten speichern, sichern, zusammenführen |
 | `js/data.js` | Länderdaten laden, Kategorien, Suche |
-| `js/finder.js` | Zielfinder: Zeitraum, Aufenthaltsdauer, Bewertung |
-| `js/live.js` | Wetter, Wechselkurse und Feiertage abrufen |
 | `js/flights.js` | Flugdaten laden, merken und auswerten: Ziele, Zwischenstopps, Erreichbarkeit |
 | `js/flight-map.js` | Flugbögen und Farben für die Flugkarte |
 | `js/cities.js` | Deutsche Städtenamen |
 | `js/ui/` | Ansichten, Zielfinder, Flüge, Meine Länder, Länderprofil, Suche |
 | `data/countries.json` | Alle Länderangaben, eine Zeile pro Land, von Hand änderbar |
 | `data/profiles.json` | Ort für Wetter und Uhrzeit (`city`, `at`, `tz`), Währung (`cur`), Stecker (`plug`), Notruf (`sos`: Polizei, Rettung, Feuerwehr oder eine Nummer für alles), Merkmale (`has`: 2 = besonders stark, 1 = gut), Kurztext (`top`) |
+| `js/city.js` | Städte: Klima und Bewertung für den Zielfinder |
+| `data/cities.json` | Nomadenstädte, eine Zeile pro Stadt: Flughäfen (`iata`), Kosten in € pro Monat (`cost`), Nomaden-Szene 1 bis 3 (`scene`), Viertel (`areas`), Tageshöchstwerte (`hi`), Regen in mm (`rain`), Internet in Mbit/s (`fixed`, `mobile`) |
 | `data/warnings.json` | Reisewarnungen, wird täglich von GitHub Actions erneuert |
 
 ## Zielfinder
@@ -54,6 +54,8 @@ Markierungen, Notizen und die aktuelle Basis liegen nur im Browser des jeweilige
 - **Stecker, Notruf, Merkmale:** von Hand gepflegte Richtwerte, unsichere Notrufnummern bleiben leer.
 - **Internet, Temperaturen:** aus der ersten Version der App übernommen. Fehlende Temperaturen werden nach Breitengrad geschätzt und sind so gekennzeichnet.
 
+- **Städte:** Internet aus [Ookla Open Data](https://github.com/teamookla/ookla-open-data), 3. Quartal 2026, Mittel im Umkreis von rund 8 km, gewichtet nach Anzahl der Tests. Tageshöchstwerte aus NOAA GHCN-Daily ab 2006, nächstgelegene Station, auf die Höhe der Stadt umgerechnet. Bei `est` sind es geschätzte Werte. Regen aus NASA POWER (IMERG). Kosten, Szene, Viertel und Merkmale sind eigene Richtwerte.
+
 ## Flugdaten
 
 Quelle ist [airline-route-data](https://github.com/Jonty/airline-route-data), unregelmäßig erneuert. Der Datensatz nennt keine Lizenz und liegt deshalb **nicht** in diesem Repository, auch nicht gekürzt. Die App lädt ihn erst auf Knopfdruck direkt von dort (etwa 1,5 MB), verkleinert ihn und merkt ihn sich im Browser (Cache API). Strecken ohne Airline oder mit unmöglicher Flugzeit fallen weg. Die Tests nutzen erfundene Daten.
@@ -70,5 +72,7 @@ reachability(net, place, { avoid }); // dasselbe für alle Länder auf einmal
 `avoid(a2)` schließt Länder als Zwischenstopp aus, z. B. bei Reisewarnung. `min` ist reine Flugzeit in Minuten.
 
 ## Lizenzen der verwendeten Bausteine
+
+Internetwerte der Städte: Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, CC BY-NC-SA 4.0, nur nicht kommerziell. Klima: NOAA (gemeinfrei), NASA POWER (CC BY 4.0).
 
 Karte: Natural Earth über world-atlas (ISC). Länderstammdaten: [world-countries](https://github.com/mledoze/countries) (ODbL). Flaggen: country-flag-icons (MIT). Schrift: Cause (SIL OFL 1.1). Code: d3-geo und topojson-client (ISC), Preact (MIT), htm (Apache 2.0).

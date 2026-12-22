@@ -2,7 +2,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../vendor/preact.js';
 import { MONTHS } from '../data.js';
 import { CRITERIA, INTERESTS, WEIGHTS, makePeriod, rank, reason } from '../finder.js';
-import { flightRatings } from '../flights.js';
+import { cityFlightRatings, flightRatings } from '../flights.js';
 import { Flag, Icon, Toggle } from './bits.js';
 
 export function useFinder({ data, warnings, entries, settings, active, net, place }) {
@@ -10,13 +10,15 @@ export function useFinder({ data, warnings, entries, settings, active, net, plac
   const next = (new Date().getMonth() + 1) % 12;
   const from = settings.from ?? next, to = settings.to ?? (next + 2) % 12;
   const period = useMemo(() => makePeriod(from, to), [from, to]);
+  const cities = settings.scope === 'cities' ? data.cities : undefined;
   const flights = useMemo(() => {
     if (!active || !net || !place) return undefined;
     const warned = new Set(Object.entries(data.countries).filter(([id]) => warnings.countries[id]?.[0] === 2).map(([, c]) => c.a2));
-    return flightRatings(net, place, data.countries, (a2) => warned.has(a2));
-  }, [active, net, place, warnings]);
+    const avoid = (a2) => warned.has(a2);
+    return cities ? cityFlightRatings(net, place, cities, avoid) : flightRatings(net, place, data.countries, avoid);
+  }, [active, net, place, warnings, cities]);
   const result = useMemo(
-    () => (active ? rank({ countries: data.countries, profiles: data.profiles, warnings, entries, period, settings, flights }) : { items: [], out: { warned: [], no: [], stay: [] } }),
+    () => (active ? rank({ countries: data.countries, profiles: data.profiles, cities, warnings, entries, period, settings, flights }) : { items: [], out: { warned: [], no: [], stay: [] } }),
     [active, period, warnings, entries, settings, flights],
   );
   return { period, result };
@@ -26,13 +28,14 @@ export const Stay = ({ stay }) => html`<span class=${`stay ${stay.status}`}><${I
 export const regionNames = (item) => item.season.regions.slice(0, 2).map((r) => r.n).join(' or ');
 
 function Hit({ item, entry, onOpen }) {
-  const { id, c, place, score, level, stay, hazards } = item;
+  const { id, c, city, name, place, score, level, stay, hazards } = item;
   const region = regionNames(item);
   return html`<li><button class="hit" onClick=${(e) => onOpen(id, e)}>
     <span class="hit-no">${place}</span>
     <span class="hit-main">
-      <span class="hit-name"><${Flag} country=${c} size=${20} /><b>${c.name}</b><strong aria-label=${`Score ${score} out of 100`}>${score}</strong></span>
+      <span class="hit-name"><${Flag} country=${c} size=${20} /><b>${name}</b><strong aria-label=${`Score ${score} out of 100`}>${score}</strong></span>
       <i class="meter"><i style=${{ width: `${score}%` }}></i></i>
+      ${city && html`<span class="mine-tag">${c.name}</span>`}
       ${region && html`<span class="where">Best region: ${region}</span>`}
       <span class="why">${reason(item)}</span>
       <${Stay} stay=${stay} />
@@ -56,11 +59,13 @@ export function Finder({ store, period, result, entries, flightFrom, onFlights, 
   const month = (key, label) => html`<label><span>${label}</span><select value=${period[key]} onChange=${(e) => set({ from: period.from, to: period.to, [key]: +e.target.value })}>
     ${MONTHS.map((m, i) => html`<option key=${m} value=${i} selected=${i === period[key]}>${m}</option>`)}</select></label>`;
   const { items, out } = result;
-  const usable = CRITERIA.filter((c) => c.id !== 'flight' || flightFrom);
+  const towns = finder.scope === 'cities';
+  const usable = CRITERIA.filter((c) => (c.id !== 'flight' || flightFrom) && (c.id !== 'scene' || towns));
   const most = Math.max(...usable.map((c) => weights[c.id]));
-  const count = (n) => `${n} ${n === 1 ? 'country' : 'countries'}`;
+  const count = (n) => `${n} ${towns ? (n === 1 ? 'city' : 'cities') : n === 1 ? 'country' : 'countries'}`;
 
   return html`<div class="finder" ref=${root}>
+    <div class="scope" role="group" aria-label="What to rank">${[['cities', 'Cities'], ['countries', 'Countries']].map(([id, label]) => html`<button key=${id} aria-pressed=${finder.scope === id ? 'true' : 'false'} onClick=${() => set({ scope: id })}>${label}</button>`)}</div>
     <h2>When do you want to go?</h2>
     <div class="span">${month('from', 'From')}${month('to', 'To')}</div>
     <p class="fine">${period.label} · ${period.days} days</p>

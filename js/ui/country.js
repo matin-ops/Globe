@@ -1,5 +1,6 @@
 // Detailansicht eines Landes
 import { html, useEffect, useState } from '../../vendor/preact.js';
+import { euro } from '../city.js';
 import { BUDGET, MONTHS, MONTHS_SHORT, VISA, WISH, formatDate, speedClass, temperature, visaText } from '../data.js';
 import { WISHES } from '../store.js';
 import { Dot, Flag, Icon, MonthStrip } from './bits.js';
@@ -11,7 +12,7 @@ const WARN_TEXT = {
 };
 
 // Speichert beim Tippen verzögert, spätestens beim Verlassen des Feldes
-function Note({ value, onSave }) {
+export function Note({ value, onSave }) {
   const [text, setText] = useState(value);
   useEffect(() => {
     if (text === value) return;
@@ -33,11 +34,34 @@ function Years({ years, onChange }) {
   </div>`;
 }
 
-export function Country({ id, data, entry, warning, month: viewMonth, finding, store, onClose }) {
+// Besucht, Reisejahre und Interesse, für Länder und Städte gleich
+export const Marking = ({ entry, onChange }) => html`
+  <button class="visited" aria-pressed=${entry.visited ? 'true' : 'false'} onClick=${() => onChange({ visited: !entry.visited })}>
+    <i><${Icon} name="check" size=${14} /></i>${entry.visited ? 'I have been here' : 'Mark as visited'}
+  </button>
+  ${entry.visited && html`<${Years} years=${entry.years} onChange=${(years) => onChange({ years, visited: true })} />`}
+  <div class="wishes" role="group" aria-label=${entry.visited ? 'Go again?' : 'Interest'}>
+    ${WISHES.map((w) => html`<button key=${w} aria-pressed=${entry.wish === w ? 'true' : 'false'} style=${{ '--c': WISH[w].color }}
+      onClick=${() => onChange({ wish: entry.wish === w ? null : w })}><${Dot} color=${WISH[w].color} />${w === 'want' && entry.visited ? 'Go again' : w === 'want' ? 'Want to go' : WISH[w].short}</button>`)}
+  </div>`;
+
+export const adviceUrl = (warning) => warning && `https://www.auswaertiges-amt.de/de/aussenpolitik/laender/${warning[1]}`;
+export const Alert = ({ warning }) => (warning?.[0] > 0 ? html`<a class=${`alert l${warning[0]}`} target="_blank" rel="noopener" href=${adviceUrl(warning)}>
+  <${Icon} name="alert" /><span><b>${WARN_TEXT[warning[0]][0]}</b>${WARN_TEXT[warning[0]][1]}<small>German Foreign Office, ${formatDate(warning[2])} · Read details (in German)</small></span></a>` : null);
+
+function CityList({ data, countryId, onOpen }) {
+  const list = Object.entries(data.cities).filter(([, x]) => x.c === countryId).sort(([, a], [, b]) => b.scene - a.scene || a.cost - b.cost);
+  if (!list.length) return null;
+  return html`<section class="block"><h2>Cities for nomads</h2><ul class="city-list">
+    ${list.map(([id, x]) => html`<li key=${id}><button onClick=${() => onOpen(id)}><b>${x.name}</b><em>~${euro(x.cost)} · ${x.fixed} Mbps</em><small>${x.top}</small></button></li>`)}
+  </ul></section>`;
+}
+
+export function Country({ id, data, entry, warning, month: viewMonth, finding, store, onOpen, onClose }) {
   const c = data.countries[id], profile = data.profiles[id];
   // Aus dem Zielfinder geöffnet gilt der gewählte Zeitraum statt des Reisemonats der Karte
   const months = finding ? finding.period.months : [viewMonth];
-  const link = warning && `https://www.auswaertiges-amt.de/de/aussenpolitik/laender/${warning[1]}`;
+  const link = adviceUrl(warning);
   // Ergänzt „good …“ und „active …“
   const within = (list) => {
     const hit = months.filter((m) => list.includes(m));
@@ -54,18 +78,8 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
       <button class="round" aria-label="Close" onClick=${onClose}><${Icon} name="close" /></button>
     </header>
 
-    <button class="visited" aria-pressed=${entry.visited ? 'true' : 'false'} onClick=${() => set({ visited: !entry.visited })}>
-      <i><${Icon} name="check" size=${14} /></i>${entry.visited ? 'I have been here' : 'Mark as visited'}
-    </button>
-    ${entry.visited && html`<${Years} years=${entry.years} onChange=${(years) => set({ years, visited: true })} />`}
-
-    <div class="wishes" role="group" aria-label=${entry.visited ? 'Go again?' : 'Interest'}>
-      ${WISHES.map((w) => html`<button key=${w} aria-pressed=${entry.wish === w ? 'true' : 'false'} style=${{ '--c': WISH[w].color }}
-        onClick=${() => set({ wish: entry.wish === w ? null : w })}><${Dot} color=${WISH[w].color} />${w === 'want' && entry.visited ? 'Go again' : w === 'want' ? 'Want to go' : WISH[w].short}</button>`)}
-    </div>
-
-    ${warning?.[0] > 0 && html`<a class=${`alert l${warning[0]}`} target="_blank" rel="noopener" href=${link}>
-      <${Icon} name="alert" /><span><b>${WARN_TEXT[warning[0]][0]}</b>${WARN_TEXT[warning[0]][1]}<small>German Foreign Office, ${formatDate(warning[2])} · Read details (in German)</small></span></a>`}
+    <${Marking} entry=${entry} onChange=${set} />
+    <${Alert} warning=${warning} />
 
     ${finding && html`<${Fit} id=${id} ...${finding} />`}
 
@@ -76,6 +90,7 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
     </dl>
 
     ${profile && html`<${Now} profile=${profile} /><${Offers} profile=${profile} />`}
+    <${CityList} data=${data} countryId=${id} onOpen=${onOpen} />
 
     ${c.months && html`<section class="block"><h2>Best time to visit</h2>
       <${MonthStrip} months=${c.months} current=${months} temps=${temps.map((t) => t.value)} />

@@ -62,17 +62,22 @@ export function visaText(country) {
 export const formatDate = (iso) => { const [y, m, d] = iso.split('-'); return `${+d} ${MONTHS_SHORT[m - 1]} ${y}`; };
 
 const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
-export function search(countries, query, limit = 8) {
+// Sucht in Ländern und, falls übergeben, in Städten. Bei Städten steckt das Land in c.country.
+export function search(countries, query, { limit = 8, cities = {} } = {}) {
   const q = plain(query.trim());
   if (!q) return [];
   const rank = (c) => {
-    const names = [c.name, c.de].map(plain); // der deutsche Name bleibt suchbar
+    const names = [c.name, c.de ?? c.name].map(plain); // der deutsche Name bleibt suchbar
+    // Volle Treffer zuerst, damit „UK“ nicht hinter der Ukraine landet
+    if (names.includes(q) || c.a2?.toLowerCase() === q || ` ${plain(c.alias ?? '')} `.includes(` ${q} `)) return -1;
     if (names.some((n) => n.startsWith(q))) return 0;
     if (names.some((n) => n.split(/[\s-]+/).some((w) => w.startsWith(q)))) return 1;
-    if (` ${plain(c.alias ?? '')}`.includes(` ${q}`) || c.a3.toLowerCase() === q) return 2;
-    return names.some((n) => n.includes(q)) ? 3 : 9;
+    if (` ${plain(c.alias ?? '')}`.includes(` ${q}`) || c.a3?.toLowerCase() === q) return 2;
+    if (names.some((n) => n.includes(q))) return 3;
+    return c.country && [c.country.name, c.country.de].some((n) => plain(n).startsWith(q)) ? 4 : 9; // „Thailand“ zeigt auch seine Städte
   };
-  return Object.entries(countries).map(([id, c]) => ({ id, c, r: rank(c) })).filter((x) => x.r < 9)
+  const towns = Object.entries(cities).map(([id, c]) => [id, { ...c, country: countries[c.c] }]);
+  return Object.entries(countries).concat(towns).map(([id, c]) => ({ id, c, r: rank(c) })).filter((x) => x.r < 9)
     .sort((a, b) => a.r - b.r || Number(!!a.c.territory) - Number(!!b.c.territory) || a.c.name.localeCompare(b.c.name, 'en')).slice(0, limit);
 }
 
@@ -83,8 +88,8 @@ async function json(url, options) {
 }
 
 export async function loadCore() {
-  const [data, profiles, map, warnings] = await Promise.all([json('data/countries.json'), json('data/profiles.json'), json('data/world.json'), json('data/warnings.json')]);
-  return { countries: data.countries, meta: data.meta, profiles, map, warnings };
+  const [data, profiles, towns, map, warnings] = await Promise.all([json('data/countries.json'), json('data/profiles.json'), json('data/cities.json'), json('data/world.json'), json('data/warnings.json')]);
+  return { countries: data.countries, meta: data.meta, profiles, cities: towns.cities, cityMeta: towns.meta, map, warnings };
 }
 export const loadDetail = () => json('data/world-detail.json');
 

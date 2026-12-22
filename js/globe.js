@@ -11,12 +11,12 @@ const THEMES = {
   light: {
     ocean: ['#A9D3F7', '#5C9FDD', '#2F6FB5'], land: '#F5F8FB', shallow: 'rgba(214,236,255,.34)', border: 'rgba(38,78,122,.42)',
     grat: 'rgba(255,255,255,.20)', halo: '120,175,235', haloA: 0.5, shade: '14,42,84', shadeA: 0.42, rim: 'rgba(255,255,255,.55)',
-    hover: 'rgba(16,42,76,.16)', select: '#16283C', text: '#12283D', halo2: 'rgba(255,255,255,.92)', sub: '#0B7A55',
+    hover: 'rgba(16,42,76,.16)', select: '#16283C', text: '#12283D', halo2: 'rgba(255,255,255,.92)', sub: '#0B7A55', city: '#16283C',
   },
   dark: {
     ocean: ['#24416B', '#14284A', '#0A1630'], land: '#3C4C66', shallow: 'rgba(110,160,230,.16)', border: 'rgba(8,14,28,.75)',
     grat: 'rgba(190,215,255,.07)', halo: '86,140,230', haloA: 0.42, shade: '2,5,14', shadeA: 0.62, rim: 'rgba(170,205,255,.30)',
-    hover: 'rgba(255,255,255,.18)', select: '#DCE22A', text: '#F2F6FC', halo2: 'rgba(6,11,22,.88)', sub: '#4BE0A4',
+    hover: 'rgba(255,255,255,.18)', select: '#DCE22A', text: '#F2F6FC', halo2: 'rgba(6,11,22,.88)', sub: '#4BE0A4', city: '#fff',
   },
 };
 
@@ -293,7 +293,7 @@ export class Globe {
       ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fillStyle = fill; ctx.fill();
       ctx.strokeStyle = ring; ctx.lineWidth = width; ctx.stroke();
     };
-    const taken = [];
+    const taken = [], later = [];
     const text = (str, x, y, size, weight, force) => {
       ctx.font = `${weight} ${size}px ${FONT}`;
       const w = ctx.measureText(str).width / 2 + 3, box = [x - w, y - size * 0.7, x + w, y + size * 0.7];
@@ -313,6 +313,19 @@ export class Globe {
       dot(p[0], p[1], active ? 5 : 3.2, model.fill(id) || T.land, active ? T.select : T.border, active ? 2 : 1);
     }
     const names = [];
+    this.targets = []; // antippbare Städte und Treffer mit ihrer Bildposition
+    // Städte erst ab etwas Zoom, sonst wird es zu voll. Rauten, damit sie nicht wie Kleinstaaten aussehen.
+    for (const c of model.cities ?? []) {
+      if (!c.always && this.zoom < 1.7) continue;
+      const p = this.screen(c.ll);
+      if (!p || p[0] < 0 || p[1] < 0 || p[0] > this.w || p[1] > this.h) continue;
+      const s = c.chosen ? 8 : c.id === this.hover ? 6.5 : 5;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1] - s); ctx.lineTo(p[0] + s, p[1]); ctx.lineTo(p[0], p[1] + s); ctx.lineTo(p[0] - s, p[1]); ctx.closePath();
+      ctx.fillStyle = c.chosen ? '#DCE22A' : c.color ?? T.city; ctx.fill();
+      ctx.strokeStyle = c.chosen ? '#1A2310' : T.halo2; ctx.lineWidth = 1.5; ctx.stroke();
+      this.targets.push({ id: c.id, p });
+      if (!moving && (c.chosen || c.id === this.hover || this.zoom > 3)) later.push([c.name, p[0], p[1] - 14, c.chosen]);
+    }
     for (const m of model.marks) {
       const p = this.screen(m.ll);
       if (!p) continue;
@@ -320,14 +333,16 @@ export class Globe {
       if (m.name && !moving) names.push([m.name, p[0], p[1] - 14]);
     }
     // Nummerierte Treffer, Platz 1 liegt obenauf. Ortsnamen kommen darüber, Ländernamen weichen aus.
-    const pins = (model.pins ?? []).map((m) => ({ n: m.n, p: this.screen(m.ll) })).filter((m) => m.p).reverse();
+    const pins = (model.pins ?? []).map((m) => ({ ...m, p: this.screen(m.ll) })).filter((m) => m.p).reverse();
     for (const { n, p } of pins) {
       dot(p[0], p[1], 10, '#DCE22A', '#1A2310', 1.5);
       ctx.font = `700 11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#1A2310'; ctx.fillText(n, p[0], p[1] + 0.5);
     }
     for (const [name, x, y] of names) text(name, x, y, 11, 700, false);
-    for (const { p } of pins) taken.push([p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11]);
+    for (const { p, id } of pins) { taken.push([p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11]); this.targets.push({ id, p }); }
+    if (!moving) for (const { name, p } of [...pins].reverse()) if (name && !text(name, p[0], p[1] - 21, 12, 700, false)) text(name, p[0], p[1] + 21, 12, 700, false);
+    for (const [name, x, y, force] of later) text(name, x, y, 11.5, 700, force);
     // Orte wie Start, Ziel und Zwischenstopps. Erst alle Punkte, dann die Namen über oder unter dem Punkt.
     const places = (model.places ?? []).map((o) => [o, this.screen(o.ll)]).filter(([, p]) => p);
     for (const [o, p] of [...places].reverse()) {
@@ -383,6 +398,11 @@ export class Globe {
   hit(x, y, touch) {
     if (!this.coarse) return null;
     let best = null, dist = touch ? 17 : 10;
+    for (const { id, p } of this.targets ?? []) {
+      const d = Math.hypot(p[0] - x, p[1] - y);
+      if (id && d <= dist) { dist = d; best = id; }
+    }
+    if (best) return best;
     for (const id in this.countries) {
       if (!this.isDot(id)) continue;
       const p = this.screen(this.countries[id].ll), d = p ? Math.hypot(p[0] - x, p[1] - y) : Infinity;

@@ -29,7 +29,7 @@ export const FILTERS = [
 ];
 const EMPTY = {
   visited: 'Nothing ticked off yet. Under “All” you can mark your countries in one go.',
-  want: 'Your wishlist is empty. Select a country on the globe to add it.',
+  want: 'Your wishlist is empty. Select a country or city on the globe to add it.',
 };
 
 export function Mine({ data, entries, store, stats, filter, setFilter, onOpen, theme }) {
@@ -45,6 +45,10 @@ export function Mine({ data, entries, store, stats, filter, setFilter, onOpen, t
   const keys = [...groups.keys()].sort((a, b) => (byYear && filter === 'visited'
     ? (typeof b === 'number' ? b : -1) - (typeof a === 'number' ? a : -1) : CONTINENTS.indexOf(a) - CONTINENTS.indexOf(b)));
 
+  // Städte stehen als eigene Gruppe oben, unter „All“ am Ende
+  const towns = filter === 'open' ? [] : Object.entries(data.cities).filter(([id]) => test(entries[id]));
+  if (towns.length) { groups.set('Cities', towns); if (filter === 'all') keys.push('Cities'); else keys.unshift('Cities'); }
+
   return html`
     <div class="hero">
       <strong>${stats.visited}</strong>
@@ -58,10 +62,10 @@ export function Mine({ data, entries, store, stats, filter, setFilter, onOpen, t
       ${FILTERS.map((f) => html`<button key=${f.id} class="chip" aria-pressed=${filter === f.id ? 'true' : 'false'} onClick=${() => setFilter(f.id)}>${f.label}${f.id !== 'all' && html` <b>${stats[f.id]}</b>`}</button>`)}
     </div>
     ${filter === 'visited' && rows.length > 0 && html`<button class="textbtn" onClick=${() => setByYear(!byYear)}>${byYear ? 'Group by continent' : 'Group by year'}</button>`}
-    ${!rows.length && html`<p class="empty">${EMPTY[filter] ?? 'There is nothing here yet.'}</p>`}
+    ${!keys.length && html`<p class="empty">${EMPTY[filter] ?? 'There is nothing here yet.'}</p>`}
     ${keys.map((key) => html`<section class="group" key=${key}><h3>${key} <span>${groups.get(key).length}</span></h3><ul>
       ${groups.get(key).map(([id, c]) => { const e = entries[id]; return html`<li key=${id} class="row">
-        <button class="open" onClick=${() => onOpen(id)}><${Flag} country=${c} /><span>${c.name}${e?.years?.length > 0 && html`<small>${e.years.join(', ')}</small>`}</span>${e?.wish && html`<${Dot} color=${WISH[e.wish].color} />`}</button>
-        <button class="tick" aria-pressed=${e?.visited ? 'true' : 'false'} aria-label=${`${c.name} visited`} onClick=${() => store.update(id, { visited: !e?.visited })}><${Icon} name="check" size=${15} /></button>
+        <button class="open" onClick=${() => onOpen(id)}><${Flag} country=${data.countries[c.c] ?? c} /><span>${c.name}${e?.years?.length > 0 && html`<small>${e.years.join(', ')}</small>`}</span>${e?.wish && html`<${Dot} color=${WISH[e.wish].color} />`}</button>
+        <button class="tick" aria-pressed=${e?.visited ? 'true' : 'false'} aria-label=${`${c.name} visited`} onClick=${() => store.update(id, { visited: !e?.visited }, c.c)}><${Icon} name="check" size=${15} /></button>
       </li>`; })}</ul></section>`)}`;
 }

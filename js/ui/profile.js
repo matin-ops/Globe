@@ -37,7 +37,7 @@ export function Now({ profile }) {
   </section>`;
 }
 
-export const Offers = ({ profile }) => html`<section class="block"><h2>What does it offer?</h2>
+export const Offers = ({ profile, title = 'What does it offer?' }) => html`<section class="block"><h2>${title}</h2>
   <p>${profile.top}</p>
   <ul class="offers">${Object.keys(INTERESTS).filter((i) => profile.has[i]).sort((a, b) => profile.has[b] - profile.has[a])
     .map((i) => html`<li key=${i} class=${profile.has[i] === 2 ? 'strong' : ''}><${Icon} name=${i} size=${15} />${INTERESTS[i]}${profile.has[i] === 2 && html`<span class="sr">, especially good</span>`}</li>`)}</ul>

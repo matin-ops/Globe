@@ -23,11 +23,12 @@ function cleanEntry(raw) {
   };
 }
 
-function cleanCountries(raw) {
+const COUNTRY = /^\d{1,3}$/, CITY = /^[a-z][a-z-]{1,40}$/;
+function cleanCountries(raw, pattern = COUNTRY) {
   const out = {};
   for (const [id, value] of Object.entries(raw ?? {})) {
-    const entry = /^\d{1,3}$/.test(id) && cleanEntry(value);
-    if (entry) out[id.padStart(3, '0')] = entry;
+    const entry = pattern.test(id) && cleanEntry(value);
+    if (entry) out[pattern === COUNTRY ? id.padStart(3, '0') : id] = entry;
   }
   return out;
 }
@@ -61,7 +62,7 @@ function cleanProfiles(raw) {
   const out = {};
   for (const [id, p] of Object.entries(raw ?? {})) {
     if (!/^[\w-]{1,40}$/.test(id) || !p) continue;
-    out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), base: cleanBase(p.base) };
+    out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), cities: cleanCountries(p.cities, CITY), base: cleanBase(p.base) };
     if (p.finder) out[id].finder = cleanFinder(p.finder);
   }
   return out;
@@ -93,12 +94,21 @@ export class Store {
     if (this.theme !== 'dark') this.theme = 'light';
   }
   get countries() { return this.profiles[this.active].countries; }
-  get(id) { return this.countries[id] ?? emptyEntry(); }
+  // Länder und Städte zusammen. Die Kennungen überschneiden sich nicht: Ziffern für Länder, Buchstaben für Städte.
+  get entries() {
+    const { countries, cities = {} } = this.profiles[this.active];
+    if (this.both?.countries !== countries || this.both.cities !== cities) this.both = { countries, cities, all: { ...countries, ...cities } };
+    return this.both.all;
+  }
+  get(id) { return this.entries[id] ?? emptyEntry(); }
 
-  update(id, patch) {
+  // Wer eine Stadt besucht hat, war auch im Land (inCountry)
+  update(id, patch, inCountry) {
     const entry = cleanEntry({ ...this.get(id), ...patch, t: Date.now() });
     if (patch.visited === false) { entry.visited = false; entry.years = []; }
-    this.profiles[this.active] = { ...this.profiles[this.active], countries: { ...this.countries, [id]: entry } };
+    const kind = COUNTRY.test(id) ? 'countries' : 'cities', profile = this.profiles[this.active];
+    this.profiles[this.active] = { ...profile, [kind]: { ...profile[kind], [id]: entry } };
+    if (patch.visited && inCountry && !this.get(inCountry).visited) return this.update(inCountry, { visited: true });
     this.save();
   }
   // Einstellungen des Zielfinders: Zeitraum, Gewichte, Interessen
@@ -117,7 +127,7 @@ export class Store {
     const incoming = parseBackup(text);
     for (const [id, p] of Object.entries(incoming)) {
       const mine = this.profiles[id];
-      this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
+      this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), cities: mergeCountries(mine.cities, p.cities), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
       if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
     }
     this.save();

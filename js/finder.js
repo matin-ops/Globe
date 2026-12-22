@@ -1,4 +1,5 @@
 // Zielfinder: Zeitraum, erlaubte Aufenthaltsdauer und Rangliste. Reine Rechenlogik ohne Oberfläche.
+import { CITY_RATINGS } from './city.js';
 import { BUDGET, MONTHS, speedClass } from './data.js';
 
 // Stufen in data/profiles.json: 2 = besonders stark, 1 = gut vertreten
@@ -6,7 +7,7 @@ export const INTERESTS = {
   natur: 'Nature', strand: 'Beaches', berge: 'Mountains', kultur: 'Culture', essen: 'Food', stadt: 'City life', tauchen: 'Diving', tiere: 'Wildlife',
 };
 export const WEIGHTS = ['Ignore', 'Low', 'Medium', 'High', 'Very high'];
-export const DEFAULTS = { weights: { cost: 3, weather: 3, internet: 3, safety: 2, interests: 2, flight: 2 }, interests: [], enough: false };
+export const DEFAULTS = { weights: { cost: 3, weather: 3, internet: 3, scene: 2, safety: 2, interests: 2, flight: 2 }, interests: [], enough: false, scope: 'cities' };
 export const GOOD = 70; // ab so vielen Punkten gilt ein Land als passend
 
 export function cleanFinder(raw) {
@@ -17,7 +18,7 @@ export function cleanFinder(raw) {
   return {
     from: whole ? raw.from : null, to: whole ? raw.to : null, weights,
     interests: Array.isArray(raw?.interests) ? Object.keys(INTERESTS).filter((i) => raw.interests.includes(i)) : [],
-    enough: raw?.enough === true,
+    enough: raw?.enough === true, scope: raw?.scope === 'countries' ? 'countries' : 'cities',
     t: Number.isFinite(raw?.t) ? raw.t : 0,
   };
 }
@@ -89,6 +90,7 @@ export const CRITERIA = [
       text: `${speedClass(c.speed).word.toLowerCase()} internet`, short: `${Math.round(c.speed)} Mbps`,
     }),
   },
+  { id: 'scene', label: 'Nomad scene', rate: () => null }, // nur für Städte, siehe CITY_RATINGS
   {
     // Quelle sind Reisewarnungen, dazu ein Abzug, wenn im Zeitraum Naturgefahren Saison haben
     id: 'safety', label: 'Safety', rate: ({ level, hazards, period }) => {
@@ -115,31 +117,35 @@ export const CRITERIA = [
   { id: 'flight', label: 'Flight connection', rate: ({ flight }) => flight ?? null },
 ];
 
-export function rank({ countries, profiles, warnings, entries, period, settings, flights = {} }) {
+// Bewertet Länder oder, wenn cities übergeben wird, Städte. Städte übernehmen Visum und Reisewarnung von ihrem Land.
+export function rank({ countries, profiles, cities, warnings, entries, period, settings, flights = {} }) {
   const items = [], out = { warned: [], no: [], stay: [] };
-  for (const [id, c] of Object.entries(countries)) {
-    if (c.territory || c.a2 === 'DE') continue;
-    const level = warnings.countries[id]?.[0] ?? 0;
+  for (const [id, place] of Object.entries(cities ?? countries)) {
+    const city = cities && place, home = city ? city.c : id, c = countries[home];
+    if ((c.territory && !city) || c.a2 === 'DE') continue;
+    const level = warnings.countries[home]?.[0] ?? 0;
     if (level === 2) { out.warned.push(id); continue; }
-    if (entries[id]?.wish === 'no') { out.no.push(id); continue; }
+    if (entries[id]?.wish === 'no' || entries[home]?.wish === 'no') { out.no.push(id); continue; }
     const stay = checkStay(c, period);
     if (settings.enough && stay.status !== 'ok' && stay.status !== 'close') { out.stay.push(id); continue; }
 
-    const season = seasonMatch(c, period);
-    const hazards = (c.hazards ?? []).filter((h) => h.m.some((m) => period.months.includes(m)));
-    const context = { c, period, season, level, hazards, profile: profiles[id], interests: settings.interests, flight: flights[id] };
+    const season = city ? { regions: [] } : seasonMatch(c, period);
+    // Gefahren mit Ortsangabe in Klammern gelten nur für einen Teil des Landes, daher nicht für jede Stadt
+    const known = city ? [...(city.hazards ?? []), ...(c.hazards ?? []).filter((h) => !h.l.includes('('))] : c.hazards ?? [];
+    const hazards = known.filter((h) => h.m.some((m) => period.months.includes(m)));
+    const context = { c, city, period, season, level, hazards, profile: city || profiles[id], interests: settings.interests, flight: flights[id] };
     const parts = [];
     let sum = 0, total = 0;
     for (const { id: key, label, rate } of CRITERIA) {
-      const rated = rate(context), weight = settings.weights[key];
+      const rated = (city && CITY_RATINGS[key] || rate)(context), weight = settings.weights[key];
       if (!rated) continue;
       parts.push({ id: key, label, weight, ...rated });
       sum += rated.value * weight; total += weight;
     }
-    items.push({ id, c, level, stay, season, hazards, parts, score: total ? Math.round((sum / total) * 100) : 0, exact: total ? sum / total : 0 });
+    items.push({ id, c, city, name: place.name, ll: city ? city.ll : season.regions[0]?.ll ?? c.ll, level, stay, season, hazards, parts, score: total ? Math.round((sum / total) * 100) : 0, exact: total ? sum / total : 0 });
   }
   const wanted = (x) => (entries[x.id]?.wish === 'want' ? 1 : 0);
-  items.sort((a, b) => b.exact - a.exact || wanted(b) - wanted(a) || a.c.name.localeCompare(b.c.name, 'en'));
+  items.sort((a, b) => b.exact - a.exact || wanted(b) - wanted(a) || a.name.localeCompare(b.name, 'en'));
   items.forEach((x, i) => { x.place = i + 1; });
   return { items, out };
 }
@@ -161,9 +167,11 @@ export const finderLegend = (theme) => [
 // Färbt den Globus nach der Rangliste und nummeriert die ersten zehn an der passenden Region
 export function highlight(model, items) {
   const colors = {};
-  for (const x of items) colors[x.id] = x.place <= 10 ? FINDER_COLORS.top : x.score >= GOOD ? FINDER_COLORS.good[model.theme] : FINDER_COLORS.rest[model.theme];
+  // Bei Städten bestimmt die beste Stadt die Farbe des Landes
+  for (const x of items) colors[x.city ? x.city.c : x.id] ??= x.place <= 10 ? FINDER_COLORS.top : x.score >= GOOD ? FINDER_COLORS.good[model.theme] : FINDER_COLORS.rest[model.theme];
+  const top = new Set(items.slice(0, 10).map((x) => x.id));
   return {
-    ...model, fill: (id) => colors[id] ?? FINDER_COLORS.out[model.theme],
-    pins: items.slice(0, 10).map((x) => ({ ll: x.season.regions[0]?.ll ?? x.c.ll, n: x.place })),
+    ...model, cities: (model.cities ?? []).filter((c) => !top.has(c.id)), fill: (id) => colors[id] ?? FINDER_COLORS.out[model.theme],
+    pins: items.slice(0, 10).map((x) => ({ id: x.id, ll: x.ll, n: x.place, name: x.city && x.name })),
   };
 }

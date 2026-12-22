@@ -181,18 +181,19 @@ export function stopovers(net, start, end) {
 // Kürzeste reine Flugzeit von einem Startort in jedes Land, direkt oder mit einem Stopp.
 // Ergebnis: { TH: { min, stops: 0 | 1, path: ['FRA', 'BKK'] }, … }. Nicht erreichbare Länder fehlen.
 // Ein Direktflug geht immer vor. Länder, für die avoid(a2) wahr ist, dienen nicht als Zwischenstopp.
-export function reachability(net, place, { avoid = () => false } = {}) {
-  const out = { [place.a2]: { min: 0, stops: 0, path: [] } };
+// key bestimmt, wonach zusammengefasst wird: Land (Standard) oder z. B. einzelner Flughafen.
+export function reachability(net, place, { avoid = () => false, key = (a) => a.a2 } = {}) {
+  const out = Object.fromEntries(place.airports.map((code) => [key(net.airports[code]), { min: 0, stops: 0, path: [] }]));
   const offer = (a2, min, stops, path) => {
     const old = out[a2];
     if (!old || stops < old.stops || (stops === old.stops && min < old.min)) out[a2] = { min, stops, path };
   };
-  for (const from of place.airports) for (const { to, min } of net.airports[from].routes) offer(net.airports[to].a2, min, 0, [from, to]);
+  for (const from of place.airports) for (const { to, min } of net.airports[from].routes) offer(key(net.airports[to]), min, 0, [from, to]);
   for (const from of place.airports) {
     for (const first of net.airports[from].routes) {
       const via = net.airports[first.to];
       if (avoid(via.a2)) continue;
-      for (const { to, min } of via.routes) offer(net.airports[to].a2, first.min + min, 1, [from, first.to, to]);
+      for (const { to, min } of via.routes) offer(key(net.airports[to]), first.min + min, 1, [from, first.to, to]);
     }
   }
   return out;
@@ -202,18 +203,26 @@ export const reachCountry = (net, place, a2, options) => reachability(net, place
 
 // Bewertung für den Zielfinder je Land: bis 2 Stunden volle Punkte, ab 20 Stunden keine.
 // Ein Stopp zählt wie 2,5 Stunden mehr. Länder ohne Linienflughafen werden nicht bewertet.
+function rateFlight(hit) {
+  if (!hit) return { value: 0, text: 'several stops needed', short: 'Several stops' };
+  if (!hit.min) return { value: 1, text: 'no flight needed', short: 'Already there' };
+  const time = duration(hit.min);
+  return {
+    value: Math.max(0, Math.min(1, 1 - (hit.min + hit.stops * 150 - 120) / 1080)),
+    text: `${hit.stops ? 'flight with one stop' : 'direct flight'} (${time})`, short: `${time}, ${hit.stops ? '1 stop' : 'direct'}`,
+  };
+}
 export function flightRatings(net, place, countries, avoid) {
   const reach = reachability(net, place, { avoid }), served = new Set(Object.values(net.airports).map((a) => a.a2)), out = {};
-  for (const [id, { a2 }] of Object.entries(countries)) {
-    const hit = reach[a2];
-    if (a2 === place.a2) out[id] = { value: 1, text: 'no flight needed', short: 'Already there' };
-    else if (hit) {
-      const time = duration(hit.min);
-      out[id] = {
-        value: Math.max(0, Math.min(1, 1 - (hit.min + hit.stops * 150 - 120) / 1080)),
-        text: `${hit.stops ? 'flight with one stop' : 'direct flight'} (${time})`, short: `${time}, ${hit.stops ? '1 stop' : 'direct'}`,
-      };
-    } else if (served.has(a2)) out[id] = { value: 0, text: 'several stops needed', short: 'Several stops' };
+  for (const [id, { a2 }] of Object.entries(countries)) if (served.has(a2)) out[id] = rateFlight(reach[a2]);
+  return out;
+}
+// Dasselbe für Städte, gemessen am günstigsten Flughafen in der Nähe
+export function cityFlightRatings(net, place, cities, avoid) {
+  const reach = reachability(net, place, { avoid, key: (a) => a.code }), out = {};
+  for (const [id, { iata }] of Object.entries(cities)) {
+    const served = iata.filter((code) => Object.hasOwn(net.airports, code));
+    if (served.length) out[id] = rateFlight(served.map((code) => reach[code]).filter(Boolean).sort((a, b) => a.stops - b.stops || a.min - b.min)[0]);
   }
   return out;
 }
