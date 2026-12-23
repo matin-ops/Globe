@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BUDGET, VISA, CONTINENTS, formatDate, search, seasonFit, speedClass } from '../js/data.js';
+import { VISA, CONTINENTS, formatDate, search, seasonFit, speedClass } from '../js/data.js';
 import { parseAmount } from '../js/ui/profile.js';
 import { statistics } from '../js/ui/mine.js';
 import { convert } from '../scripts/update-warnings.mjs';
@@ -14,7 +14,7 @@ const months = (list) => list.length > 0 && list.every((m) => Number.isInteger(m
 test('alle 197 Staaten haben vollständige Angaben', () => {
   assert.equal(states.length, 197);
   for (const c of states) {
-    assert.ok(BUDGET[c.budget] && months(c.months) && meta.regions[c.region] && CONTINENTS.includes(c.cont), c.name);
+    assert.ok([0, 1, 2].includes(c.budget) && months(c.months) && meta.regions[c.region] && CONTINENTS.includes(c.cont), c.name);
     assert.ok(c.a2 === 'DE' || VISA[c.visa[0]], c.name);
     assert.ok(!c.temp || c.temp.length === 12, c.name);
   }

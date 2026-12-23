@@ -12,11 +12,6 @@ export const WISH = {
 };
 export const VISITED_COLOR = { light: '#6B4FD8', dark: '#8E78F0' };
 
-export const BUDGET = [
-  { label: 'Cheap', sign: '€', color: '#FBD9A5' },
-  { label: 'Mid-range', sign: '€€', color: '#EE9A3A' },
-  { label: 'Expensive', sign: '€€€', color: '#A8480B' },
-];
 export const VISA = {
   eu: { label: 'Free movement, no limit', color: '#0B7A55' },
   free: { label: 'Visa-free', color: '#5CC79C' },
@@ -88,8 +83,10 @@ async function json(url, options) {
 }
 
 export async function loadCore() {
-  const [data, profiles, towns, map, warnings] = await Promise.all([json('data/countries.json'), json('data/profiles.json'), json('data/cities.json'), json('data/world.json'), json('data/warnings.json')]);
-  return { countries: data.countries, meta: data.meta, profiles, cities: towns.cities, cityMeta: towns.meta, map, warnings };
+  const [data, profiles, towns, map, warnings, costs] = await Promise.all([json('data/countries.json'), json('data/profiles.json'), json('data/cities.json'), json('data/world.json'), json('data/warnings.json'), json('data/costs.json')]);
+  for (const id in costs.countries) data.countries[id].level = costs.countries[id];
+  for (const id in costs.cities) towns.cities[id].costs = costs.cities[id];
+  return { countries: data.countries, meta: data.meta, profiles, cities: towns.cities, cityMeta: towns.meta, costMeta: costs.meta, map, warnings };
 }
 export const loadDetail = () => json('data/world-detail.json');
 

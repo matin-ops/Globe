@@ -1,5 +1,6 @@
 // Flugdaten: laden, verkleinern, im Browser merken und auswerten. Ohne Oberfläche, ohne Karte.
 import { cityName, germanName } from './cities.js';
+import { isoDay } from './live.js';
 
 const SOURCE = 'https://raw.githubusercontent.com/Jonty/airline-route-data/main/airline_routes.json';
 const HISTORY = 'https://api.github.com/repos/Jonty/airline-route-data/commits?path=airline_routes.json&per_page=1';
@@ -228,7 +229,12 @@ export function cityFlightRatings(net, place, cities, avoid) {
 }
 
 // Google Flights versteht Suchanfragen als Text. Preise und Termine zeigt erst die Suche dort.
-export const flightSearchUrl = (from, to) => `https://www.google.com/travel/flights?${new URLSearchParams({ q: `Flights from ${from} to ${to}`, hl: 'en', curr: 'EUR' })}`;
+// Termine als „2027-01-31“. Vergangene Tage bleiben weg, denn dafür findet Google nichts. Das Format ist nicht offiziell beschrieben.
+export function flightSearchUrl(from, to, { on, back } = {}, today = isoDay(new Date())) {
+  const go = on >= today ? on : null, home = go && back >= go ? back : null;
+  const q = `${go && !home ? 'One way flights' : 'Flights'} from ${from} to ${to}${go ? ` on ${go}` : ''}${home ? ` through ${home}` : ''}`;
+  return `https://www.google.com/travel/flights?${new URLSearchParams({ q, hl: 'en', curr: 'EUR' })}`;
+}
 
 /* ---------- Laden und Merken ---------- */
 

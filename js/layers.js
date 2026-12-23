@@ -1,10 +1,11 @@
 // Übersetzt die gewählte Kartenansicht in Farben, Marker und Legende für den Globus.
-import { WISH, VISITED_COLOR, BUDGET, VISA, SPEED, speedClass, regionColor, seasonFit } from './data.js';
+import { PRICES, priceClass, priceLevel } from './costs.js';
+import { WISH, VISITED_COLOR, VISA, SPEED, speedClass, regionColor, seasonFit } from './data.js';
 
 export const MODES = [
   { id: 'mine', icon: 'flag', label: 'My countries', hint: 'Visited, wishlist, unmarked' },
   { id: 'best', icon: 'sun', label: 'Best time to visit', hint: 'Where to go by month' },
-  { id: 'budget', icon: 'coins', label: 'Budget', hint: 'Local prices' },
+  { id: 'budget', icon: 'coins', label: 'Budget', hint: 'Prices compared with Germany' },
   { id: 'wifi', icon: 'wifi', label: 'Internet', hint: 'Fixed-line speed' },
   { id: 'visa', icon: 'passport', label: 'Visa', hint: 'With a German passport' },
   { id: 'regions', icon: 'map', label: 'World regions', hint: 'Geographic areas' },
@@ -28,7 +29,7 @@ const FILLS = {
     if (!fit || warning === 2 || entry?.wish === 'no') return DIM[theme];
     return entry?.wish === 'want' ? SEASON.wish : fit === 2 ? SEASON.full : SEASON.part;
   },
-  budget: ({ c, theme }) => (c.budget == null ? NO_DATA[theme] : BUDGET[c.budget].color),
+  budget: ({ c, theme }) => { const p = priceLevel(c); return p ? priceClass(p.value).color : NO_DATA[theme]; },
   wifi: ({ c, theme }) => (c.speed == null ? NO_DATA[theme] : speedClass(c.speed).color),
   visa: ({ c, theme }) => (c.visa ? VISA[c.visa[0]].color : c.a2 === 'DE' ? VISA.eu.color : NO_DATA[theme]),
   regions: ({ c, theme, meta }) => (c.region == null ? NO_DATA[theme] : regionColor(meta.regions[c.region].hue, theme)),
@@ -47,7 +48,7 @@ export function legend(mode, theme) {
       { color: SEASON.part, label: 'Ideal in part of the country' },
       { color: DIM[theme], label: 'Better in other months' },
     ],
-    budget: [...BUDGET.map((b) => ({ color: b.color, label: `${b.sign} ${b.label}` })), none],
+    budget: [...PRICES.map((p) => ({ color: p.color, label: p.label })), none],
     wifi: [...SPEED.map((s) => ({ color: s.color, label: s.label })), none],
     visa: [...Object.values(VISA), none],
     regions: [],

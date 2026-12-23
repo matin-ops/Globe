@@ -48,7 +48,10 @@ function Hit({ item, entry, onOpen }) {
 
 let lastScroll = 0, lastShown = 10; // damit man nach einem Blick ins Länderprofil an derselben Stelle weiterliest
 
-export function Finder({ store, period, result, entries, flightFrom, onFlights, onOpen }) {
+// Ranglisten und Kostenvergleich teilen sich einen Umschalter
+export const Scope = ({ value, onPick }) => html`<div class="scope three" role="group" aria-label="What to show">${[['cities', 'Cities'], ['countries', 'Countries'], ['compare', 'Compare']].map(([id, label]) => html`<button key=${id} aria-pressed=${value === id ? 'true' : 'false'} onClick=${() => onPick(id)}>${label}</button>`)}</div>`;
+
+export function Finder({ store, period, result, entries, flightFrom, onFlights, onOpen, onCompare }) {
   const { finder } = store, { weights, interests } = finder;
   const [shown, setShown] = useState(lastShown);
   const root = useRef();
@@ -65,7 +68,7 @@ export function Finder({ store, period, result, entries, flightFrom, onFlights, 
   const count = (n) => `${n} ${towns ? (n === 1 ? 'city' : 'cities') : n === 1 ? 'country' : 'countries'}`;
 
   return html`<div class="finder" ref=${root}>
-    <div class="scope" role="group" aria-label="What to rank">${[['cities', 'Cities'], ['countries', 'Countries']].map(([id, label]) => html`<button key=${id} aria-pressed=${finder.scope === id ? 'true' : 'false'} onClick=${() => set({ scope: id })}>${label}</button>`)}</div>
+    <${Scope} value=${finder.scope} onPick=${(id) => (id === 'compare' ? onCompare() : set({ scope: id }))} />
     <h2>When do you want to go?</h2>
     <div class="span">${month('from', 'From')}${month('to', 'To')}</div>
     <p class="fine">${period.label} · ${period.days} days</p>

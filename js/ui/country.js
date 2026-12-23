@@ -1,7 +1,8 @@
 // Detailansicht eines Landes
 import { html, useEffect, useState } from '../../vendor/preact.js';
 import { euro } from '../city.js';
-import { BUDGET, MONTHS, MONTHS_SHORT, VISA, WISH, formatDate, speedClass, temperature, visaText } from '../data.js';
+import { priceClass, priceLevel } from '../costs.js';
+import { MONTHS, MONTHS_SHORT, VISA, WISH, formatDate, speedClass, temperature, visaText } from '../data.js';
 import { WISHES } from '../store.js';
 import { Dot, Flag, Icon, MonthStrip } from './bits.js';
 import { Fit, Holidays, Money, Now, Offers, Practical } from './profile.js';
@@ -49,6 +50,8 @@ export const adviceUrl = (warning) => warning && `https://www.auswaertiges-amt.d
 export const Alert = ({ warning }) => (warning?.[0] > 0 ? html`<a class=${`alert l${warning[0]}`} target="_blank" rel="noopener" href=${adviceUrl(warning)}>
   <${Icon} name="alert" /><span><b>${WARN_TEXT[warning[0]][0]}</b>${WARN_TEXT[warning[0]][1]}<small>German Foreign Office, ${formatDate(warning[2])} · Read details (in German)</small></span></a>` : null);
 
+const priceText = (level) => (Math.abs(level - 100) < 3 ? 'About the same as in Germany' : `About ${Math.abs(level - 100)}% ${level < 100 ? 'below' : 'above'} Germany`);
+
 function CityList({ data, countryId, onOpen }) {
   const list = Object.entries(data.cities).filter(([, x]) => x.c === countryId).sort(([, a], [, b]) => b.scene - a.scene || a.cost - b.cost);
   if (!list.length) return null;
@@ -70,7 +73,7 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
   };
   const temps = MONTHS.map((_, i) => temperature(c, i));
   const set = (patch) => store.update(id, patch);
-  const speed = c.speed != null && speedClass(c.speed);
+  const speed = c.speed != null && speedClass(c.speed), price = priceLevel(c);
   return html`
     <header class="country-head">
       <${Flag} country=${c} size=${44} />
@@ -85,7 +88,7 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
     ${finding && html`<${Fit} id=${id} ...${finding} />`}
 
     <dl class="facts">
-      <div><dt>Budget</dt><dd>${c.budget != null ? html`<${Dot} color=${BUDGET[c.budget].color} />${BUDGET[c.budget].sign} ${BUDGET[c.budget].label}` : 'No data'}</dd></div>
+      <div><dt>Budget</dt><dd>${price ? html`<${Dot} color=${priceClass(price.value).color} /><span>${priceClass(price.value).label} prices<small>${price.rough ? 'Rough guide' : priceText(price.value)}</small></span>` : 'No data'}</dd></div>
       <div><dt>Internet</dt><dd>${speed ? html`<${Dot} color=${speed.color} />${Math.round(c.speed)} Mbps · ${speed.word}` : 'No data'}</dd></div>
       <div><dt>Visa</dt><dd>${c.visa && html`<${Dot} color=${VISA[c.visa[0]].color} />`}${visaText(c)}</dd></div>
     </dl>
@@ -109,5 +112,5 @@ export function Country({ id, data, entry, warning, month: viewMonth, finding, s
     </section>`}
 
     <section class="block"><h2>Notes</h2><${Note} key=${id} value=${entry.note} onSave=${(note) => set({ note })} /></section>
-    <p class="fine">Budget and best time to visit are rough guides. Visa rules as of ${formatDate(data.meta.visa)}, please check before you book.</p>`;
+    <p class="fine">Prices: WhereNext, including rent. Best time to visit is a rough guide. Visa rules as of ${formatDate(data.meta.visa)}, please check before you book.</p>`;
 }

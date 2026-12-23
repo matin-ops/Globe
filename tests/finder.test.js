@@ -50,7 +50,7 @@ test('bei Ländern mit Regionen zählt die beste und wird genannt', () => {
   assert.deepEqual(seasonMatch({ sub: [{ n: 'West', m: [6] }] }, p), { hits: 0, regions: [] });
 });
 
-const base = { a2: 'XX', budget: 0, months: [0, 1, 2], speed: 250, visa: ['free', '90 days'] };
+const base = { a2: 'XX', level: 40, months: [0, 1, 2], speed: 250, visa: ['free', '90 days'] };
 const run = (list, settings = {}, extra = {}) => rank({
   countries: Object.fromEntries(Object.entries(list).map(([id, c]) => [id, { name: id, ...base, ...c }])),
   profiles: {}, warnings: { countries: {} }, entries: {}, period: makePeriod(0, 2, december), settings: { ...cleanFinder(), ...settings }, ...extra,
@@ -66,7 +66,7 @@ test('Rangliste: Ausschlüsse und Teilwarnung', () => {
 });
 
 test('Gewichte verändern die Reihenfolge, 0 schaltet ein Kriterium ab', () => {
-  const list = { billig: { speed: 12 }, schnell: { budget: 2 } };
+  const list = { billig: { speed: 12 }, schnell: { level: 130 } };
   const only = (key) => run(list, { weights: { cost: 0, weather: 0, internet: 0, safety: 0, interests: 0, flight: 0, [key]: 4 } }).items;
   assert.equal(only('cost')[0].id, 'billig');
   assert.equal(only('internet')[0].id, 'schnell');
@@ -84,12 +84,12 @@ test('Interessen zählen nur, wenn welche gewählt sind', () => {
 
 test('Begründungen sind in jeder Zusammensetzung richtige Sätze', () => {
   const text = (c, extra = {}, settings = {}) => reason(run({ a: c }, settings, extra).items[0]);
-  assert.equal(text({}), 'Low prices, best time to visit for the whole period and very fast internet.');
-  assert.equal(text({ budget: 2, months: [0, 1], speed: 5 }), 'Best time to visit in 2 of 3 months and no travel warning.');
-  assert.equal(text({ budget: 2, months: [], speed: null, hazards: [{ l: 'x', m: [0] }] }), 'No travel warning (but natural hazards).');
+  assert.equal(text({}), 'Very low prices, best time to visit for the whole period and very fast internet.');
+  assert.equal(text({ level: 130, months: [0, 1], speed: 5 }), 'Best time to visit in 2 of 3 months and no travel warning.');
+  assert.equal(text({ level: 130, months: [], speed: null, hazards: [{ l: 'x', m: [0] }] }), 'No travel warning (but natural hazards).');
   const all = { profiles: { a: { has: { strand: 2, stadt: 1, natur: 1 } } }, flights: { a: { value: 1, text: 'direct flight (2h)', short: '2h, direct' } } };
-  assert.equal(text({ budget: 2, months: [], speed: 5 }, all, { interests: ['natur', 'strand', 'stadt'] }), 'No travel warning and direct flight (2h). Good for beaches, nature and city life.');
-  assert.equal(text({ budget: 2, months: [], speed: 5 }, { warnings: { countries: { a: [1] } } }), 'Not a close match for what you want.');
+  assert.equal(text({ level: 130, months: [], speed: 5 }, all, { interests: ['natur', 'strand', 'stadt'] }), 'No travel warning and direct flight (2h). Good for beaches, nature and city life.');
+  assert.equal(text({ level: 130, months: [], speed: 5 }, { warnings: { countries: { a: [1] } } }), 'Not a close match for what you want.');
 });
 
 test('Erreichbarkeit per Flug zählt erst mit, wenn Etappe 3 Werte liefert', () => {

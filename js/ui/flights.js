@@ -2,6 +2,7 @@
 import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../vendor/preact.js';
 import { MONTHS, VISITED_COLOR, WISH, formatDate, seasonFit, visaText } from '../data.js';
 import { DOWNLOAD_MB, KNOWN_DATE, SOURCE_PAGE, TRIPS, directCountries, duration, findPlace, flightSearchUrl, loadFlights, savedFlights, searchPlaces, stopovers } from '../flights.js';
+import { isoDay } from '../live.js';
 import { TRIP_COLOR, baseModel, fitZoom, middle, stopModel } from '../flight-map.js';
 import { Dot, Flag, Icon } from './bits.js';
 
@@ -11,7 +12,7 @@ const PAGE = 10;
 // Gemeinsamer Zustand für Liste und Karte. Läuft in der App, damit die Auswahl beim Wechsel der Ansicht bleibt.
 export function useFlights({ core, warnings, store, theme, active, needed, fly }) {
   const [load, setLoad] = useState({ status: 'new' }); // new, checking, missing, loading, ready
-  const [ui, patchUi] = useState({ view: 'base', open: { day: true, weekend: true }, focus: null, from: null, to: null, sort: 'min', onlyNew: false, limit: PAGE });
+  const [ui, patchUi] = useState({ view: 'base', open: { day: true, weekend: true }, focus: null, from: null, to: null, sort: 'min', depart: '', back: '', onlyNew: false, limit: PAGE });
   const setUi = (patch) => patchUi((old) => ({ ...old, ...patch }));
   const { net } = load, entries = store.countries;
 
@@ -143,9 +144,9 @@ const airlineNames = (net, codes) => {
   const names = codes.map((c) => net.airlines[c] ?? c);
   return names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
 };
-const Leg = ({ net, leg, label }) => html`<div class="leg">
+const Leg = ({ net, leg, label, dates }) => html`<div class="leg">
   <span><b>${label}</b> ${leg.from} – ${leg.to} · ${duration(leg.min)}<small>${airlineNames(net, leg.by)}</small></span>
-  <a href=${flightSearchUrl(leg.from, leg.to)} target="_blank" rel="noopener" aria-label=${`Search ${leg.from} to ${leg.to} on Google Flights`}>Find flights<${Icon} name="link" size=${14} /></a>
+  <a href=${flightSearchUrl(leg.from, leg.to, dates)} target="_blank" rel="noopener" aria-label=${`Search ${leg.from} to ${leg.to} on Google Flights`}>Find flights<${Icon} name="link" size=${14} /></a>
 </div>`;
 
 const Row = ({ id, country, title, sub, min, open, onToggle, children, tags }) => html`<li class=${`trip${open ? ' open' : ''}`} key=${id}>
@@ -165,7 +166,7 @@ function Base({ flights, data, store, month, theme, onOpen }) {
   const pickBase = html`<${PlacePicker} label="I currently live in" place=${place} net=${net} data=${data} flights=${flights} onPick=${(id) => { store.setBase(id); setUi({ focus: null }); }} />`;
   if (!place) return html`${pickBase}<p class="empty">Choose the city you are in right now to see which countries are good for a trip.</p>`;
   const focus = (key) => setUi({ focus: ui.focus === key ? null : key });
-  const home = data.countries[idOf(place.a2)];
+  const home = data.countries[idOf(place.a2)], dates = { on: ui.depart, back: ui.back };
   const free = home?.a2 === 'DE' || home?.visa?.[0] === 'eu';
   const section = (id, label, hint, count, color, rows) => html`<section class="tripgroup" key=${id}>
     <h3><button aria-expanded=${ui.open[id] ? 'true' : 'false'} onClick=${() => setUi({ open: { ...ui.open, [id]: !ui.open[id] }, focus: null })}>
@@ -174,25 +175,32 @@ function Base({ flights, data, store, month, theme, onOpen }) {
   </section>`;
   return html`${pickBase}
     ${!free && html`<p class="hint"><${Icon} name="passport" size=${17} /><span><b>Check your visa before the trip.</b> If your current visa allows only one entry, it may expire when you leave the country.</span></p>`}
+    <${Dates} ui=${ui} setUi=${setUi} second="Return (optional)" />
     <${Options} ui=${ui} setUi=${setUi} month=${month} />
     ${TRIPS.map((t) => { const list = base.countries.filter((c) => c.trip === t.id);
       return section(t.id, t.label, t.hint, list.length, TRIP_COLOR[theme][t.id], () => list.map((c) => {
         const id = idOf(c.a2), more = c.cities.length - 1;
         return html`<${Row} key=${c.a2} id=${c.a2} country=${data.countries[id]} title=${nameOf(c.a2)} sub=${c.cities[0].city.name + (more ? ` + ${more} more` : '')} min=${c.min}
           open=${ui.focus === c.a2} onToggle=${() => focus(c.a2)} tags=${html`<${Tags} id=${id} data=${data} entries=${store.countries} month=${month} warning=${level(c.a2)} theme=${theme} />`}>
-          <${Legs} net=${net} cities=${c.cities} />
+          <${Legs} net=${net} cities=${c.cities} dates=${dates} />
           ${id && html`<button class="textbtn" onClick=${() => onOpen(id)}>Country profile: ${nameOf(c.a2)}</button>`}<//>`;
       })); })}
-    ${section('home', 'Domestic flights', nameOf(place.a2), base.home.length, TRIP_COLOR[theme].home, () => html`<li class="trip"><div class="more"><${Legs} net=${net} cities=${base.home} /></div></li>`)}
+    ${section('home', 'Domestic flights', nameOf(place.a2), base.home.length, TRIP_COLOR[theme].home, () => html`<li class="trip"><div class="more"><${Legs} net=${net} cities=${base.home} dates=${dates} /></div></li>`)}
     <${Hidden} names=${base.hidden} />
     <p class="fine">Flight time only, one way, direct flights only. Each country is listed in the group of its fastest destination.</p>`;
 }
 
-function Legs({ net, cities }) {
+function Legs({ net, cities, dates }) {
   const [all, setAll] = useState(false);
-  return html`${cities.slice(0, all ? undefined : 6).map((d) => html`<${Leg} key=${d.city.id} net=${net} leg=${d} label=${d.city.name} />`)}
+  return html`${cities.slice(0, all ? undefined : 6).map((d) => html`<${Leg} key=${d.city.id} net=${net} leg=${d} label=${d.city.name} dates=${dates} />`)}
     ${!all && cities.length > 6 && html`<button class="textbtn" onClick=${() => setAll(true)}>Show all ${cities.length} places</button>`}`;
 }
+
+// Termine für die Suche bei Google Flights. Ohne Angabe öffnet sie sich ohne Datum.
+const Dates = ({ ui, setUi, second }) => { const today = isoDay(new Date()); return html`<div class="dates">
+  <label><span>Fly on</span><input type="date" min=${today} value=${ui.depart} onChange=${(e) => setUi({ depart: e.target.value, ...(ui.back && ui.back < e.target.value && { back: '' }) })} /></label>
+  <label><span>${second}</span><input type="date" min=${ui.depart || today} value=${ui.back} onChange=${(e) => setUi({ back: e.target.value })} /></label></div>
+  <p class="fine">Used for the Google Flights links.</p>`; };
 
 // Filter und Monat, in beiden Ansichten gleich
 const Options = ({ ui, setUi, month, children }) => html`<div class="chips options">
@@ -211,7 +219,8 @@ function Layover({ flights, data, store, month, theme, onOpen }) {
     ${!layover && html`<p class="empty">Choose a start and a destination to see where you can stop on the way.</p>`}
     ${blocked.length > 0 && html`<p class="hint danger"><${Icon} name="alert" size=${17} /><span>The German Foreign Office has issued a travel warning: ${[...new Set(blocked)].join(', ')}.</span></p>`}
     ${layover && (start.city === end.city ? html`<p class="empty">Start and destination are in the same city.</p>` : html`
-      <div class="direct">${layover.direct ? html`<${Leg} net=${net} leg=${layover.direct} label="Direct flight" />` : html`<p>No direct flight in the data.</p>`}</div>
+      <${Dates} ui=${ui} setUi=${setUi} second="2nd flight (optional)" />
+      <div class="direct">${layover.direct ? html`<${Leg} net=${net} leg=${layover.direct} label="Direct flight" dates=${{ on: ui.depart }} />` : html`<p>No direct flight in the data.</p>`}</div>
       <${Options} ui=${ui} setUi=${setUi} month=${month} />
       <div class="segments" role="group" aria-label="Sort by">${[['min', 'Shortest flight time'], ['detour', 'Smallest detour']].map(([id, label]) => html`<button key=${id} aria-pressed=${ui.sort === id ? 'true' : 'false'} onClick=${() => setUi({ sort: id, ...reset })}>${label}</button>`)}</div>
       <h3 class="count">${layover.stops.length} ${layover.stops.length === 1 ? 'possible stopover' : 'possible stopovers'}</h3>
@@ -219,7 +228,7 @@ function Layover({ flights, data, store, month, theme, onOpen }) {
       <ul class="stops">${layover.stops.slice(0, ui.limit).map((s) => { const id = idOf(s.city.a2);
         return html`<${Row} key=${s.city.id} id=${s.city.id} country=${data.countries[id]} title=${s.city.name} sub=${`${nameOf(s.city.a2) === s.city.name ? '' : `${nameOf(s.city.a2)} · `}${s.detour < 50 ? 'hardly any detour' : `${s.detour.toLocaleString('en-GB')} km detour`}`} min=${s.min}
           open=${ui.focus === s.city.id} onToggle=${() => setUi({ focus: ui.focus === s.city.id ? null : s.city.id })} tags=${html`<${Tags} id=${id} data=${data} entries=${store.countries} month=${month} warning=${level(s.city.a2)} theme=${theme} />`}>
-          <${Leg} net=${net} leg=${s.legs[0]} label="1st flight" /><${Leg} net=${net} leg=${s.legs[1]} label="2nd flight" />
+          <${Leg} net=${net} leg=${s.legs[0]} label="1st flight" dates=${{ on: ui.depart }} /><${Leg} net=${net} leg=${s.legs[1]} label="2nd flight" dates=${{ on: ui.back }} />
           ${s.change && html`<p class="fine">Note: you need to change airports in ${s.city.name}. You arrive at ${s.legs[0].to} and leave from ${s.legs[1].from}.</p>`}
           <p class="fine">${s.airline ? `${net.airlines[s.airline]} flies both routes, so you can probably book a single ticket.` : 'No airline flies both routes. You may need two tickets.'}</p>
           ${id && html`<button class="textbtn" onClick=${() => onOpen(id)}>Country profile: ${nameOf(s.city.a2)}</button>`}<//>`; })}</ul>

@@ -1,6 +1,7 @@
 // Zielfinder: Zeitraum, erlaubte Aufenthaltsdauer und Rangliste. Reine Rechenlogik ohne Oberfläche.
 import { CITY_RATINGS } from './city.js';
-import { BUDGET, MONTHS, speedClass } from './data.js';
+import { priceClass, priceLevel } from './costs.js';
+import { MONTHS, speedClass } from './data.js';
 
 // Stufen in data/profiles.json: 2 = besonders stark, 1 = gut vertreten
 export const INTERESTS = {
@@ -78,7 +79,13 @@ const list = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} an
 
 // Jedes Kriterium liefert einen Wert von 0 bis 1 und eine kurze Aussage. Die Texte stehen auch in Aufzählungen, daher ohne Komma und ohne Verb. null = zählt nicht mit.
 export const CRITERIA = [
-  { id: 'cost', label: 'Cost', rate: ({ c }) => ({ value: 1 - c.budget / 2, text: ['low prices', 'mid-range prices', 'high prices'][c.budget], short: BUDGET[c.budget].label }) },
+  {
+    // Preisniveau 40 (Deutschland = 100) ergibt volle Punkte, 130 keine
+    id: 'cost', label: 'Cost', rate: ({ c }) => {
+      const { value } = priceLevel(c), { label } = priceClass(value);
+      return { value: Math.max(0, Math.min(1, (130 - value) / 90)), text: `${label.toLowerCase()} prices`, short: label };
+    },
+  },
   {
     id: 'weather', label: 'Weather and season', rate: ({ season, period }) => {
       const n = period.months.length, { hits } = season;

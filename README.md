@@ -39,13 +39,15 @@ Bis zum Umzug liefert GitHub Pages die Seite aus dem Hauptverzeichnis von `main`
 | `data/profiles.json` | Ort für Wetter und Uhrzeit (`city`, `at`, `tz`), Währung (`cur`), Stecker (`plug`), Notruf (`sos`: Polizei, Rettung, Feuerwehr oder eine Nummer für alles), Merkmale (`has`: 2 = besonders stark, 1 = gut), Kurztext (`top`) |
 | `js/city.js` | Städte: Klima und Bewertung für den Zielfinder |
 | `data/cities.json` | Nomadenstädte, eine Zeile pro Stadt: Flughäfen (`iata`), Kosten in € pro Monat (`cost`), Nomaden-Szene 1 bis 3 (`scene`), Viertel (`areas`), Tageshöchstwerte (`hi`), Regen in mm (`rain`), Internet in Mbit/s (`fixed`, `mobile`) |
+| `js/costs.js` | Preisniveau, Kostenpunkte der Städte, eigene Zahlen, Airbnb-Link (ohne Oberfläche) |
+| `data/costs.json` | Preisniveau je Land (Deutschland = 100) und Kosten je Stadt, erzeugt von `npm run costs` |
 | `data/warnings.json` | Reisewarnungen, wird täglich von GitHub Actions erneuert |
 
 ## Zielfinder
 
 Jedes Kriterium in `CRITERIA` (`js/finder.js`) liefert einen Wert von 0 bis 1, die Punkte sind der gewichtete Durchschnitt mal 100.
 
-- **Kosten:** Budgetstufe. **Wetter und Reisezeit:** Anteil der passenden Monate, bei Ländern mit Regionen zählt die beste Region. **Internet:** 10 Mbit/s = 0, 250 Mbit/s = 1, ohne Angabe 0. **Sicherheit:** Reisewarnungen, Abzug in der Saison von Naturgefahren. **Interessen:** Merkmale aus `data/profiles.json`.
+- **Kosten:** Preisniveau 40 = 1, 130 = 0 (Deutschland = 100). Ohne Messwert zählt die grobe Budgetstufe. **Wetter und Reisezeit:** Anteil der passenden Monate, bei Ländern mit Regionen zählt die beste Region. **Internet:** 10 Mbit/s = 0, 250 Mbit/s = 1, ohne Angabe 0. **Sicherheit:** Reisewarnungen, Abzug in der Saison von Naturgefahren. **Interessen:** Merkmale aus `data/profiles.json`.
 - **Flug:** reine Flugzeit ab der Basis, ein Stopp zählt wie 2,5 Stunden mehr. Zählt erst mit, wenn Flugdaten geladen sind und eine Basis gewählt ist.
 - Länder mit voller Reisewarnung und „Kein Interesse“ fehlen in der Liste. Fehlen bei der Aufenthaltsdauer höchstens drei Tage, gilt sie als knapp.
 
@@ -71,7 +73,12 @@ Markierungen, Notizen, Reiseroute und die aktuelle Basis liegen nur im Browser d
 
 - **Reisewarnungen:** Auswärtiges Amt (Open Data), täglich.
 - **Visum:** [passport-index-data](https://github.com/imorte/passport-index-data) (MIT), Stand 17.02.2026. Aufenthaltsdauer teils aus der ersten Version der App.
-- **Budget, Reisezeit, Regionen, Naturgefahren:** von Hand gepflegte Richtwerte.
+- **Preisniveau der Länder:** [WhereNext](https://getwherenext.com/data/cost-of-living-2026) (CC BY 4.0), 89 Länder. Für die übrigen gilt eine von Hand gepflegte Budgetstufe.
+- **Kosten der Städte** (`data/costs.json`, € pro Monat): Zentrumsmiete `rent` von WhereToEmigrate über [Nostos](https://nostos.navoy.io/data), sonst Stadtdurchschnitt von [Mundevo](https://www.mundevo.com/cost-of-living-index) (`wide` 1, bei geschätzten Werten 2). Lebensmittel `food` je Land von Mundevo, sonst aus WhereNext umgerechnet. Monatskarte `transit` und Index `index` (New York = 100) von Mundevo, bei `est` aus unserem Monatsbudget geschätzt (Abweichung im Mittel 12 %). Alle CC BY 4.0.
+- **Airbnb-Monatspreise** (`airbnb`: unteres Viertel, Mitte, oberes Viertel, Anzahl): [Inside Airbnb](https://insideairbnb.com) (CC BY 4.0), ganze Wohnungen bis ein Schlafzimmer im Umkreis von 15 km, Preisabfragen über 28 bis 31 Nächte. Nur Städte ab 30 Angeboten.
+- **Eigene Zahlen**, etwa von Numbeo, gibt man im Stadtprofil ein. Sie bleiben im Browser und gehören nicht in dieses Repository.
+- **Links:** Airbnb und Google Flights bekommen Ort und Zeitraum über die Adresse. Beide Formate sind nicht offiziell beschrieben und können sich ändern.
+- **Budgetstufe, Reisezeit, Regionen, Naturgefahren:** von Hand gepflegte Richtwerte.
 - **Wetter:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, nur nicht kommerziell). **Wechselkurse:** [Frankfurter](https://frankfurter.dev/). **Feiertage:** [Nager.Date](https://date.nager.at/), dort fehlen gut 30 Länder, z. B. Thailand, Malaysia und Indien. Die Quellen werden im Browser direkt abgefragt und zwischengespeichert.
 - **Stecker, Notruf, Merkmale:** von Hand gepflegte Richtwerte, unsichere Notrufnummern bleiben leer.
 - **Internet, Temperaturen:** aus der ersten Version der App übernommen. Fehlende Temperaturen werden nach Breitengrad geschätzt und sind so gekennzeichnet.

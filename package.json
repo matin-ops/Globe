@@ -6,6 +6,7 @@
     "start": "python3 -m http.server 8000",
     "build": "node scripts/build.mjs",
     "test": "node --test",
+    "costs": "node scripts/update-costs.mjs",
     "warnings": "node scripts/update-warnings.mjs"
   }
 }

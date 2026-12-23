@@ -1,11 +1,12 @@
 // Persönliche Daten: Wünsche, besuchte Länder, Notizen. Liegen nur in diesem Browser.
+import { cleanCompare, cleanOwn } from './costs.js';
 import { cleanFinder } from './finder.js';
 import { cleanTrip } from './trip.js';
 
 const KEY = 'globus-v2';
 const OLD_STATUS = 'globus-status-v1'; // Format der ersten Version, bleibt als Sicherung unangetastet
 const OLD_THEME = 'globus-theme-v1';
-const FINDER_DEFAULT = cleanFinder(), TRIP_DEFAULT = cleanTrip();
+const FINDER_DEFAULT = cleanFinder(), TRIP_DEFAULT = cleanTrip(), COMPARE_DEFAULT = cleanCompare();
 
 export const WISHES = ['want', 'neutral', 'no'];
 export const emptyEntry = () => ({ wish: null, visited: false, years: [], note: '', t: 0 });
@@ -15,11 +16,13 @@ function cleanEntry(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const thisYear = new Date().getFullYear();
   const years = Array.isArray(raw.years) ? raw.years.filter((y) => Number.isInteger(y) && y >= 1900 && y <= thisYear) : [];
+  const costs = cleanOwn(raw.costs); // eigene Zahlen zu Miete, Lebensmitteln und Nahverkehr
   return {
     wish: WISHES.includes(raw.wish) ? raw.wish : null,
     visited: raw.visited === true || years.length > 0,
     years: [...new Set(years)].sort((a, b) => b - a),
     note: typeof raw.note === 'string' ? raw.note.slice(0, 5000) : '',
+    ...(costs && { costs }),
     t: Number.isFinite(raw.t) ? raw.t : 0,
   };
 }
@@ -66,6 +69,7 @@ function cleanProfiles(raw) {
     out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), cities: cleanCountries(p.cities, CITY), base: cleanBase(p.base) };
     if (p.finder) out[id].finder = cleanFinder(p.finder);
     if (p.trip) out[id].trip = cleanTrip(p.trip);
+    if (p.compare) out[id].compare = cleanCompare(p.compare);
   }
   return out;
 }
@@ -125,6 +129,12 @@ export class Store {
     this.profiles[this.active] = { ...this.profiles[this.active], trip: cleanTrip({ stops, t: Date.now() }) };
     this.save();
   }
+  // Städte im Kostenvergleich
+  get compare() { return (this.profiles[this.active].compare ?? COMPARE_DEFAULT).ids; }
+  setCompare(ids) {
+    this.profiles[this.active] = { ...this.profiles[this.active], compare: cleanCompare({ ids, t: Date.now() }) };
+    this.save();
+  }
   get base() { return this.profiles[this.active].base?.place ?? null; }
   setBase(place) {
     this.profiles[this.active] = { ...this.profiles[this.active], base: cleanBase({ place, t: Date.now() }) };
@@ -138,6 +148,7 @@ export class Store {
       this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), cities: mergeCountries(mine.cities, p.cities), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
       if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
       if (mine && p.trip && p.trip.t > (mine.trip?.t ?? -1)) this.profiles[id].trip = p.trip;
+      if (mine && p.compare && p.compare.t > (mine.compare?.t ?? -1)) this.profiles[id].compare = p.compare;
     }
     this.save();
   }

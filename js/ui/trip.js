@@ -2,7 +2,9 @@
 import { html, useCallback, useEffect, useMemo, useState } from '../../vendor/preact.js';
 import { formatDate, search, visaText } from '../data.js';
 import { euro } from '../city.js';
+import { airbnbUrl } from '../costs.js';
 import { duration, flightSearchUrl } from '../flights.js';
+import { isoDay } from '../live.js';
 import { fitZoom, middle, tripModel } from '../flight-map.js';
 import { MAX_NIGHTS, TAX_DAYS, addMonths, addStop, analyse, dateRange, joinStop, nights, removeStop, sameArea, setArrival, setDeparture, swapStops, toDay, toIso, tripLeg, validDate } from '../trip.js';
 import { adviceUrl } from './country.js';
@@ -33,9 +35,9 @@ export function useTrip({ core, warnings, store, active, net, fly }) {
   return { ...result, list: stops, legs, decorate, editing, setEditing, add };
 }
 
-function AddPlace({ data, onPick, first }) {
+export function AddPlace({ data, onPick, label, cities = false, skip = [] }) {
   const [query, setQuery] = useState(''), [active, setActive] = useState(0);
-  const results = search(data.countries, query, { cities: data.cities, limit: 6 });
+  const results = search(data.countries, query, { cities: data.cities, limit: cities ? 60 : 6 }).filter((r) => !cities || (data.cities[r.id] && !skip.includes(r.id))).slice(0, 6);
   const pick = (id) => { setQuery(''); setActive(0); onPick(id); };
   const keys = (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); setQuery(''); }
@@ -44,10 +46,9 @@ function AddPlace({ data, onPick, first }) {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (step) { e.preventDefault(); setActive((active + step + results.length) % results.length); }
   };
-  const label = first ? 'Where do you start?' : 'Add the next stop';
   return html`<div class="picker">
     <label class="place"><${Icon} name="plus" size=${17} /><span><small>${label}</small>
-      <input type="search" autocomplete="off" spellcheck="false" placeholder="City or country" role="combobox" aria-expanded=${results.length ? 'true' : 'false'} aria-controls="trip-places"
+      <input type="search" autocomplete="off" spellcheck="false" placeholder=${cities ? 'City' : 'City or country'} role="combobox" aria-expanded=${results.length ? 'true' : 'false'} aria-controls="trip-places"
         aria-activedescendant=${results.length ? `trip-${results[active]?.id}` : null} value=${query} onKeyDown=${keys} onInput=${(e) => { setQuery(e.target.value); setActive(0); }} /></span></label>
     ${query.trim() && html`<ul id="trip-places" role="listbox" aria-label=${label}>
       ${results.map(({ id, c }, i) => html`<li key=${id} id=${`trip-${id}`} role="option" aria-selected=${i === active ? 'true' : 'false'} onPointerDown=${(e) => e.preventDefault()} onClick=${() => pick(id)}>
@@ -94,7 +95,7 @@ function Leg({ from, stop, hit, trip, store, ready }) {
     ${!same && html`<div><${Icon} name="plane" size=${15} /><span>${hit
       ? html`<b>${duration(hit.min)}</b> ${hit.stops ? `with a stop in ${hit.path[1]}` : 'direct'}<small>${hit.path.join(' to ')}, flight time only</small>`
       : ready ? 'No route with one stop or less' : 'Flight'}</span>
-      <a href=${flightSearchUrl(...ends)} target="_blank" rel="noopener" aria-label=${`Search flights from ${from.name} to ${stop.name} on Google Flights`}>Google Flights<${Icon} name="link" size=${13} /></a></div>`}
+      <a href=${flightSearchUrl(...ends, { on: stop.from })} target="_blank" rel="noopener" aria-label=${`Search flights from ${from.name} to ${stop.name} on Google Flights`}>Google Flights<${Icon} name="link" size=${13} /></a></div>`}
     ${stop.gap !== 0 && html`<div class="gap"><${Icon} name="alert" size=${15} /><span>${stop.gap > 0 ? `${plural(days, 'night')} not planned` : `Overlaps by ${plural(days, 'night')}`}</span>
       <button onClick=${() => store.setTrip(joinStop(trip.list, stop.index))}>${stop.gap > 0 ? 'Close gap' : 'Fix dates'}</button></div>`}
   </div>`;
@@ -109,6 +110,8 @@ function Stop({ stop, number, trip, store, notify, onOpen }) {
         <button class="chip" aria-expanded=${open ? 'true' : 'false'} aria-label=${`${open ? 'Close editor for' : 'Edit'} ${stop.name}`} onClick=${() => trip.setEditing(open ? null : stop.index)}>${open ? 'Done' : 'Edit'}</button></div>
       <span class="stop-dates">${dateRange(stop)}<small>${plural(stop.nights, 'night')}${stop.cost != null ? ` · about ${euro(stop.cost)}` : ''}</small></span>
       ${open && html`<${Editor} stop=${stop} index=${stop.index} trip=${trip} store=${store} notify=${notify} />`}
+      ${stop.from >= isoDay(new Date()) && html`<a class="stay-link" target="_blank" rel="noopener" aria-label=${`Search Airbnb in ${stop.name} for these dates`}
+        href=${airbnbUrl({ name: stop.name, country: stop.city && stop.c.name, from: stop.from, to: stop.to })}>Airbnb for these dates<${Icon} name="link" size=${13} /></a>`}
       ${stop.weather && html`<${Line} status=${stop.weather.status} icon="sun">${stop.weather.text}<//>`}
       ${level > 0 && html`<${Line} status=${level === 2 ? 'short' : 'close'} icon="alert"><a href=${adviceUrl(stop.warning)} target="_blank" rel="noopener">${level === 2 ? 'Travel warning' : 'Partial travel warning'}</a><//>`}
       ${stop.hazards.length > 0 && html`<${Line} status="close" icon="wind">${stop.hazards.map((h) => h.l).join(', ')}<//>`}
@@ -118,7 +121,7 @@ function Stop({ stop, number, trip, store, notify, onOpen }) {
 
 export function Trip({ trip, store, data, net, onOpen, onFlights, notify }) {
   const { stops, countries, days, cost, uncosted, issues, legs } = trip;
-  const add = html`<${AddPlace} data=${data} onPick=${trip.add} first=${!stops.length} />`;
+  const add = html`<${AddPlace} data=${data} onPick=${trip.add} label=${stops.length ? 'Add the next stop' : 'Where do you start?'} />`;
   if (!stops.length) {
     return html`<div class="journey"><h2>Plan your trip</h2>${add}
       <p class="empty">Add a city or country, then set your dates. You will see the weather, travel warnings, rough costs and how long you may stay.</p></div>`;

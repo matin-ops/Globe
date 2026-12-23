@@ -1,8 +1,10 @@
 // Stadtprofil und Städtelisten
 import { html } from '../../vendor/preact.js';
+import { isoDay } from '../live.js';
 import { MONTHS, MONTHS_SHORT, VISA, speedClass, visaText } from '../data.js';
-import { SCENE, comfort, euro, goodMonths } from '../city.js';
+import { SCENE, comfort, goodMonths } from '../city.js';
 import { Dot, Flag, Icon } from './bits.js';
+import { Airbnb, Costs } from './costs.js';
 import { Alert, Marking, Note, adviceUrl } from './country.js';
 import { Fit, Holidays, Money, Now, Offers, Practical } from './profile.js';
 
@@ -23,7 +25,7 @@ export function monthRanges(months) {
   }).join(', ');
 }
 
-export function City({ id, data, entry, warning, month, finding, store, onCountry, onBase, onTrip, onClose }) {
+export function City({ id, data, entry, warning, month, finding, store, onCountry, onBase, onTrip, onCompare, onClose }) {
   const city = data.cities[id], c = data.countries[city.c], profile = data.profiles[city.c];
   const months = finding ? finding.period.months : [month], good = goodMonths(city), speed = speedClass(city.fixed);
   return html`
@@ -38,13 +40,15 @@ export function City({ id, data, entry, warning, month, finding, store, onCountr
     ${finding && html`<${Fit} id=${id} ...${finding} />`}
 
     <dl class="facts">
-      <div><dt>Budget</dt><dd>About ${euro(city.cost)} a month</dd></div>
       <div><dt>Internet</dt><dd><${Dot} color=${speed.color} />${city.fixed} Mbps · ${speed.word}</dd></div>
       <div><dt>Mobile</dt><dd>${city.mobile} Mbps</dd></div>
       <div><dt>Nomads</dt><dd>${SCENE[city.scene]} scene</dd></div>
       <div><dt>Areas</dt><dd>${city.areas}</dd></div>
       <div><dt>Visa</dt><dd>${c.visa && html`<${Dot} color=${VISA[c.visa[0]].color} />`}${visaText(c)}</dd></div>
     </dl>
+
+    <${Costs} city=${city} own=${entry.costs} onSave=${(costs) => store.update(id, { costs })} onCompare=${() => onCompare(id)} />
+    <${Airbnb} city=${city} country=${c.name} meta=${data.costMeta} planned=${store.trip.stops.find((s) => s.place === id && s.from >= isoDay(new Date()))} start=${finding && `${finding.period.year}-${String(finding.period.from + 1).padStart(2, '0')}-01`} />
 
     <section class="block"><h2>Weather through the year</h2>
       <${Climate} city=${city} months=${months} />
@@ -60,5 +64,5 @@ export function City({ id, data, entry, warning, month, finding, store, onCountr
       <${Money} currency=${profile.cur} /><${Holidays} a2=${c.a2} /><${Practical} profile=${profile} link=${adviceUrl(warning)} />
     </section>
     <section class="block"><h2>Notes</h2><${Note} key=${id} value=${entry.note} onSave=${(note) => store.update(id, { note })} /></section>
-    <p class="fine">Budget, nomad scene and areas are a rough guide for one person with their own flat. Internet: average of Speedtest® by Ookla® open data, ${data.cityMeta.speed}. Climate: NOAA weather stations, rain from NASA POWER.</p>`;
+    <p class="fine">Monthly budget, nomad scene and areas are a rough guide for one person with their own flat. Rent and transport: Nostos with WhereToEmigrate, Mundevo. Groceries: Mundevo, WhereNext. Airbnb: Inside Airbnb. All CC BY 4.0. Internet: average of Speedtest® by Ookla® open data, ${data.cityMeta.speed}. Climate: NOAA weather stations, rain from NASA POWER.</p>`;
 }

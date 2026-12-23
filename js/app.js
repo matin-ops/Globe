@@ -9,10 +9,12 @@ import { Country } from './ui/country.js';
 import { City } from './ui/city.js';
 import { euro, isCity } from './city.js';
 import { Search } from './ui/search.js';
-import { Finder, useFinder } from './ui/finder.js';
+import { Finder, Scope, useFinder } from './ui/finder.js';
+import { Compare } from './ui/costs.js';
+import { MAX_COMPARE } from './costs.js';
 import { finderLegend, highlight } from './finder.js';
 import { FlightsPanel, useFlights } from './ui/flights.js';
-import { Trip, useTrip } from './ui/trip.js';
+import { AddPlace, Trip, useTrip } from './ui/trip.js';
 import { Icon, Legend } from './ui/bits.js';
 
 const mobileQuery = matchMedia('(max-width: 860px)');
@@ -96,7 +98,8 @@ function App({ store, core }) {
   // Zielfinder, Flugkarte und Route bleiben auf dem Globus sichtbar, wenn das Blatt auf dem Handy zugeht
   const [special, setSpecial] = useState(null);
   useEffect(() => { if (tab !== 'map') setSpecial(SPECIAL.includes(tab) ? tab : null); }, [tab]);
-  const finding = special === 'finder';
+  const [comparing, setComparing] = useState(false); // Kostenvergleich statt Rangliste im Finder
+  const finding = special === 'finder' && !comparing;
   const flights = useFlights({ core, warnings, store, theme, active: special === 'flights', needed: !!special, fly: (ll, zoom) => globe.current.flyTo(ll, zoom) });
   const trip = useTrip({ core, warnings, store, active: special === 'trip', net: flights.load.net, fly: (ll, zoom) => globe.current.flyTo(ll, zoom) });
   const { period, result } = useFinder({ data: core, warnings, entries, settings: store.finder, active: finding, net: flights.load.net, place: flights.place });
@@ -167,18 +170,25 @@ function App({ store, core }) {
   };
   const startFrom = (city) => { store.setBase(`@${city.iata[0]}`); flights.setUi({ view: 'base' }); setSelected(null); setTab('flights'); };
   const addToTrip = (id) => { trip.add(id); setSelected(null); setTab('trip'); };
+  const addToCompare = (id) => {
+    const others = store.compare.filter((x) => x !== id && core.cities[x]);
+    store.setCompare([...others.slice(-(MAX_COMPARE - 1)), id]);
+    setComparing(true); setSelected(null); setTab('finder');
+  };
   const goTab = (t) => { setSelected(null); setTab(mobile && t === tab && !selected ? 'map' : t); };
   const pickSummary = (key) => { setFilter(key); setTab('mine'); setSelected(null); if (view.mode !== 'mine') setView({ mode: 'mine' }); };
   const close = () => { if (selected) setSelected(null); else setTab('map'); };
 
   const explore = html`<${Explore} view=${view} setView=${setView} theme=${theme} warnings=${warnings} />`;
   const mine = html`<${Mine} data=${core} entries=${entries} store=${store} stats=${stats} filter=${filter} setFilter=${setFilter} onOpen=${open} theme=${theme} />`;
-  const finder = html`<${Finder} store=${store} period=${period} result=${result} entries=${entries} flightFrom=${flights.place?.name} onFlights=${() => setTab('flights')} onOpen=${open} />`;
+  const compare = html`<div><${Scope} value="compare" onPick=${(scope) => { setComparing(false); store.setFinder({ scope }); }} />
+    <${Compare} data=${core} store=${store} onOpen=${open} picker=${(p) => html`<${AddPlace} data=${core} cities=${true} ...${p} />`} /></div>`;
+  const finder = comparing ? compare : html`<${Finder} store=${store} period=${period} result=${result} entries=${entries} flightFrom=${flights.place?.name} onFlights=${() => setTab('flights')} onOpen=${open} onCompare=${() => setComparing(true)} />`;
   const flightPanel = html`<${FlightsPanel} flights=${flights} data=${core} warnings=${warnings} store=${store} view=${view} setView=${setView} onOpen=${open} theme=${theme} notify=${setToast} />`;
   const tripPanel = html`<${Trip} trip=${trip} store=${store} data=${core} net=${flights.load.net} onOpen=${open} onFlights=${() => setTab('flights')} notify=${setToast} />`;
   const panel = { explore, mine, finder, flights: flightPanel, trip: tripPanel }[tab];
   const shared = selected && { key: selected, id: selected, data: core, entry: store.get(selected), warning: warnings.countries[core.cities[selected]?.c ?? selected], month: view.month, finding: finding && { period, result }, store, onTrip: addToTrip, onClose: () => setSelected(null) };
-  const details = selected && (isCity(selected) ? html`<${City} ...${shared} onCountry=${open} onBase=${startFrom} />` : html`<${Country} ...${shared} onOpen=${open} />`);
+  const details = selected && (isCity(selected) ? html`<${City} ...${shared} onCountry=${open} onBase=${startFrom} onCompare=${addToCompare} />` : html`<${Country} ...${shared} onOpen=${open} />`);
   const items = finding ? finderLegend(theme) : special === 'trip' ? [] : flights.legend ?? legend(view.mode, theme);
 
   return html`
