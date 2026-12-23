@@ -2,6 +2,8 @@
 @font-face { font-family: Cause; src: url(../assets/fonts/cause-500.woff2) format('woff2'); font-weight: 500 600; font-display: swap; }
 @font-face { font-family: Cause; src: url(../assets/fonts/cause-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: Cause; src: url(../assets/fonts/cause-900.woff2) format('woff2'); font-weight: 900; font-display: swap; }
+/* Nur für Namen auf dem Globus, siehe NAME_FONT in js/globe.js */
+@font-face { font-family: Figtree; src: url(../assets/fonts/figtree-600.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
 
 :root {
   --bg: radial-gradient(120% 95% at 55% 40%, #F3F8FD 0%, #DCE9F6 45%, #BDD3E9 100%);

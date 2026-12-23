@@ -8,6 +8,7 @@ const MIN_ZOOM = 0.8, MAX_ZOOM = 12;
 const SMALL_PX = 7; // Länder unter dieser Größe erscheinen als antippbarer Punkt
 const WIDE_PX = 60; // ab dieser Größe darf der Ländername innerhalb des Landes wandern
 const FONT = "'Cause', system-ui, sans-serif";
+const NAME_FONT = "'Figtree', system-ui, sans-serif"; // Namen auf dem Globus, auch klein gut lesbar
 
 const THEMES = {
   light: {
@@ -399,7 +400,7 @@ export class Globe {
     for (const id of this.byArea) {
       const c = this.countries[id], size = Math.sqrt(c.area) * r;
       if ((size < 17 && this.zoom <= 2.5) || pinned.has(id)) continue;
-      const home = project(c.unit ??= unit(c.ll)), px = Math.round(Math.min(15, 9.5 + size / 40) * 2) / 2;
+      const home = project(c.unit ??= unit(c.ll)), px = Math.round(Math.min(15.5, 10 + size / 40) * 2) / 2;
       let [x, y] = home, spot = null;
       if (size >= WIDE_PX) {
         const parts = (this.outlines[id] ?? []).map((o) => ({ ...o, p: project(o.at) }));
@@ -440,14 +441,14 @@ export class Globe {
     let hit = this.sprites.get(key);
     if (hit) return hit;
     if (this.sprites.size > 1500) this.sprites.clear();
-    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), font = `${weight} ${size}px ${FONT}`;
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), font = `${weight} ${size}px ${NAME_FONT}`;
     ctx.font = font;
     const half = ctx.measureText(str).width / 2, w = Math.ceil(half) + 4, h = Math.ceil(size * 0.8) + 4;
     canvas.width = w * 2 * this.dpr; canvas.height = h * 2 * this.dpr;
     ctx.scale(this.dpr, this.dpr);
     ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = T.halo2; ctx.lineWidth = 3.4; ctx.strokeText(str, w, h);
-    ctx.fillStyle = T.text; ctx.fillText(str, w, h);
+    ctx.strokeStyle = T.halo2; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.8; ctx.strokeText(str, w, h);
+    ctx.globalAlpha = 1; ctx.fillStyle = T.text; ctx.fillText(str, w, h);
     this.sprites.set(key, hit = { canvas, half, w, h });
     return hit;
   }
