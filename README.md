@@ -4,13 +4,19 @@ Persönlicher Reiseplaner auf einem Globus: besuchte Länder, Wunschziele, beste
 
 ## Starten
 
-Die App besteht aus einfachen Dateien ohne Build-Schritt. GitHub Pages liefert sie direkt aus dem Hauptverzeichnis aus. Lokal braucht sie einen kleinen Webserver:
+Die App besteht aus einfachen Dateien, die der Browser ohne Übersetzung lädt. Lokal braucht sie einen kleinen Webserver:
 
 ```bash
 npm start
 ```
 
 Danach http://localhost:8000 öffnen. Tests laufen mit `npm test`.
+
+## Veröffentlichen
+
+Cloudflare Workers liefert die Seite aus, auch bei privatem Repository. `npm run build` stellt dafür in `dist/` nur die öffentlichen Dateien zusammen, `wrangler.jsonc` enthält die Einstellungen. Das Projekt bei Cloudflare muss `my-globe` heißen und mit diesem Repository verbunden sein (Produktionszweig `main`, Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`). Danach geht jede Änderung in `main` von selbst online.
+
+Bis zum Umzug liefert GitHub Pages die Seite aus dem Hauptverzeichnis von `main` aus. Persönliche Daten liegen im Browser und gelten je Adresse: vor dem Umzug sichern, an der neuen Adresse einlesen.
 
 ## Aufbau
 
@@ -91,4 +97,4 @@ reachability(net, place, { avoid }); // dasselbe für alle Länder auf einmal
 
 Internetwerte der Städte: Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, CC BY-NC-SA 4.0, nur nicht kommerziell. Klima: NOAA (gemeinfrei), NASA POWER (CC BY 4.0).
 
-Karte: Natural Earth über world-atlas (ISC). Länderstammdaten: [world-countries](https://github.com/mledoze/countries) (ODbL). Flaggen: country-flag-icons (MIT). Schrift: Cause (SIL OFL 1.1). Code: d3-geo und topojson-client (ISC), Preact (MIT), htm (Apache 2.0).
+Karte: Natural Earth über world-atlas (ISC). Länderstammdaten: [world-countries](https://github.com/mledoze/countries) (ODbL). Flaggen: country-flag-icons (MIT). Schriften: Cause und Figtree (SIL OFL 1.1). Code: d3-geo und topojson-client (ISC), Preact (MIT), htm (Apache 2.0).

@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers, nur statische Dateien. Der Name muss dem Projektnamen bei Cloudflare entsprechen.
+  "name": "my-globe",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

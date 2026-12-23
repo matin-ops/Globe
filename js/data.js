@@ -93,8 +93,10 @@ export async function loadCore() {
 }
 export const loadDetail = () => json('data/world-detail.json');
 
-// Neuester Stand direkt aus dem Repository, falls die Seite selbst noch älter ist
+// GitHub Pages baut nach dem täglichen Abruf nicht neu, dort kommt der neueste Stand direkt aus dem Repository.
+// Cloudflare baut nach jeder Änderung neu. Entfällt, sobald die App nicht mehr auf GitHub Pages läuft.
 export async function loadNewerWarnings(current) {
+  if (!location.hostname.endsWith('.github.io')) return null;
   try {
     const live = await json(WARNINGS_LIVE, { signal: AbortSignal.timeout(8000), cache: 'no-cache' });
     return live?.countries && live.checked > current.checked ? live : null;
