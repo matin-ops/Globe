@@ -34,7 +34,7 @@ async function ask(params) {
   for (let turn = 0; turn < 20; turn++) {
     const res = await fetch(url, { headers: { 'user-agent': 'my-globe-nearby/1.0' }, signal: AbortSignal.timeout(40000) });
     const text = await res.text(), data = res.ok && text.startsWith('{') ? JSON.parse(text) : null;
-    if (data?.query) { mkdirSync(CACHE, { recursive: true }); writeFileSync(file, text); await sleep(1.5); return data; }
+    if (data?.query) { mkdirSync(CACHE, { recursive: true }); writeFileSync(file, text); await sleep(8); return data; }
     if (data?.error && data.error.code !== 'maxlag') throw new Error(`Wikivoyage: ${data.error.code}, ${data.error.info}`);
     if (!data && res.status !== 429 && res.status < 500) throw new Error(`Wikivoyage: ${res.status}`);
     const wait = Number(res.headers.get('retry-after') ?? 10) + 3 + turn * 2;
