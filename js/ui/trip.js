@@ -8,7 +8,8 @@ import { isoDay } from '../live.js';
 import { fitZoom, middle, tripModel } from '../flight-map.js';
 import { MAX_NIGHTS, TAX_DAYS, addMonths, addStop, analyse, dateRange, joinStop, nights, removeStop, sameArea, setArrival, setDeparture, swapStops, toDay, toIso, tripLeg, validDate } from '../trip.js';
 import { adviceUrl } from './country.js';
-import { Flag, Icon } from './bits.js';
+import { passportCheck, tripCalendar } from '../calendar.js';
+import { Flag, Icon, saveFile } from './bits.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const PRESETS = [['2 weeks', (from) => toIso(toDay(from) + 14)], ...[1, 2, 3, 6].map((n) => [plural(n, 'month'), (from) => addMonths(from, n)])];
@@ -119,6 +120,29 @@ function Stop({ stop, number, trip, store, notify, onOpen }) {
   </div>`;
 }
 
+// Kalenderdatei mit Terminen und Fristen, dazu das Ablaufdatum des Reisepasses
+function Calendar({ trip, store, data, notify }) {
+  const { stops, countries } = trip, check = passportCheck(store.passport, stops), over = stops.every((s) => s.to < isoDay(new Date()));
+  const save = () => {
+    const { text, count } = tripCalendar({ stops, countries, passport: store.passport, visaDate: data.meta.visa });
+    if (!count) return notify('There are no upcoming dates to add.');
+    saveFile('my-globe-trip.ics', text, 'text/calendar;charset=utf-8');
+    notify(`Calendar file with ${plural(count, 'date')} saved. Open it to add them to your calendar.`);
+  };
+  const change = (e) => {
+    const v = e.target.value;
+    if (v === (store.passport ?? '')) return;
+    if (!v || (validDate(v) && +v.slice(0, 4) < 2090)) store.setPassport(v || null); else if (e.type === 'blur') { e.target.value = store.passport ?? ''; notify('Please enter a full date.'); }
+  };
+  return html`<h2>Calendar and deadlines</h2>
+    <label class="passport"><span><b>Passport valid until</b><small>Optional, stays on this device and in your export file</small></span>
+      <input type="date" value=${store.passport ?? ''} onChange=${change} onBlur=${change} /></label>
+    ${check?.expired ? html`<div class="alert l2"><${Icon} name="passport" /><span><b>Passport expires during your trip</b>It runs out before you leave ${check.expired.name}.</span></div>`
+      : check?.stop && html`<div class="alert"><${Icon} name="passport" /><span><b>Passport may be too short</b>Less than 6 months left during your stay in ${check.stop.name}. Many countries ask for 6 months, so check the rules.</span></div>`}
+    <button class="wide" disabled=${over} onClick=${save}><${Icon} name="calendar" size=${17} />Save calendar file</button>
+    <p class="fine">Contains your stays, travel days, the last day you may stay in each country and your passport dates. The file does not update itself: save and open it again after changes, and delete removed stops by hand. A separate calendar makes that easier. Google Calendar may use its own reminder times.</p>`;
+}
+
 export function Trip({ trip, store, data, net, onOpen, onFlights, notify }) {
   const { stops, countries, days, cost, uncosted, issues, legs } = trip;
   const add = html`<${AddPlace} data=${data} onPick=${trip.add} label=${stops.length ? 'Add the next stop' : 'Where do you start?'} />`;
@@ -150,6 +174,7 @@ export function Trip({ trip, store, data, net, onOpen, onFlights, notify }) {
       <span class="years-list">${x.years.map((y) => html`<span key=${y.year} class=${y.tax ? 'tax' : ''}>${y.year}: ${plural(y.days, 'day')}</span>`)}</span>
       ${x.years.some((y) => y.tax) && html`<${Line} status="close" icon="coins">${TAX_DAYS} days or more in ${x.years.filter((y) => y.tax).map((y) => y.year).join(' and ')}. You may become tax resident<//>`}
     </li>`)}</ul>
+    <${Calendar} trip=${trip} store=${store} data=${data} notify=${notify} />
     ${taxed && html`<p class="fine">${TAX_DAYS} days in a calendar year is a common tax threshold, but the rules differ by country. This is a pointer, not tax advice.</p>`}
     <p class="fine">Arrival and departure days both count. Only this trip is counted, not earlier visits. The visa data does not include rolling rules such as 90 days in any 180, so check those yourself. Visa rules as of ${formatDate(data.meta.visa)}, German passport.</p>
     <p class="fine">Costs are a rough guide for one person with their own flat, without flights.</p>

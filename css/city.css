@@ -20,3 +20,14 @@
 .scope button[aria-pressed=true] { background: var(--solid); color: var(--fg); font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
 .wide { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 46px; margin-top: 12px; border-radius: 14px; background: var(--fill); font-weight: 700; }
 .wide:hover { background: var(--fill-2); }
+/* Ausflüge in der Nähe */
+.near-head { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 700; }
+.near-head small { font-weight: 400; }
+.near li { padding: 9px 0 3px; border-top: 1px solid var(--line); }
+.near li:first-child { border-top: 0; }
+.near-name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: inherit; text-decoration: none; }
+.near-name b { font-weight: 700; }
+.near-name:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.near-name em { flex: none; font-style: normal; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.near p { font-size: 13px; line-height: 1.4; color: var(--soft); }
+.wide:disabled { opacity: .45; cursor: default; }

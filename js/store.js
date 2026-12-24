@@ -1,7 +1,7 @@
 // Persönliche Daten: Wünsche, besuchte Länder, Notizen. Liegen nur in diesem Browser.
 import { cleanCompare, cleanOwn } from './costs.js';
 import { cleanFinder } from './finder.js';
-import { cleanTrip } from './trip.js';
+import { cleanTrip, validDate } from './trip.js';
 
 const KEY = 'globus-v2';
 const OLD_STATUS = 'globus-status-v1'; // Format der ersten Version, bleibt als Sicherung unangetastet
@@ -42,6 +42,11 @@ function cleanBase(raw) {
   return /^@?[A-Z0-9]{3}$/.test(raw?.place) ? { place: raw.place, t: Number.isFinite(raw.t) ? raw.t : 0 } : null;
 }
 
+// Ablaufdatum des Reisepasses für die Kalenderdatei, null = gelöscht
+function cleanPassport(raw) {
+  return Number.isFinite(raw?.t) ? { until: validDate(raw.until) ? raw.until : null, t: raw.t } : null;
+}
+
 export function fromOldStatus(old) {
   const out = {};
   for (const [id, wish] of Object.entries(old ?? {})) if (WISHES.includes(wish)) out[id] = { wish, t: 1 };
@@ -69,6 +74,7 @@ function cleanProfiles(raw) {
     out[id] = { name: typeof p.name === 'string' ? p.name.slice(0, 60) : 'Ich', countries: cleanCountries(p.countries), cities: cleanCountries(p.cities, CITY), base: cleanBase(p.base) };
     if (p.finder) out[id].finder = cleanFinder(p.finder);
     if (p.trip) out[id].trip = cleanTrip(p.trip);
+    if (cleanPassport(p.passport)) out[id].passport = cleanPassport(p.passport);
     if (p.compare) out[id].compare = cleanCompare(p.compare);
   }
   return out;
@@ -129,6 +135,11 @@ export class Store {
     this.profiles[this.active] = { ...this.profiles[this.active], trip: cleanTrip({ stops, t: Date.now() }) };
     this.save();
   }
+  get passport() { return this.profiles[this.active].passport?.until ?? null; }
+  setPassport(until) {
+    this.profiles[this.active] = { ...this.profiles[this.active], passport: cleanPassport({ until, t: Date.now() }) };
+    this.save();
+  }
   // Städte im Kostenvergleich
   get compare() { return (this.profiles[this.active].compare ?? COMPARE_DEFAULT).ids; }
   setCompare(ids) {
@@ -148,6 +159,7 @@ export class Store {
       this.profiles[id] = mine ? { ...mine, countries: mergeCountries(mine.countries, p.countries), cities: mergeCountries(mine.cities, p.cities), base: (p.base?.t ?? -1) > (mine.base?.t ?? -1) ? p.base : mine.base } : p;
       if (mine && p.finder && p.finder.t > (mine.finder?.t ?? -1)) this.profiles[id].finder = p.finder;
       if (mine && p.trip && p.trip.t > (mine.trip?.t ?? -1)) this.profiles[id].trip = p.trip;
+      if (mine && p.passport && p.passport.t > (mine.passport?.t ?? -1)) this.profiles[id].passport = p.passport;
       if (mine && p.compare && p.compare.t > (mine.compare?.t ?? -1)) this.profiles[id].compare = p.compare;
     }
     this.save();

@@ -125,7 +125,7 @@ function countryDays(stops, countries) {
       years.set(year, (years.get(year) ?? 0) + 1);
     }
     const c = countries[id];
-    return { id, c, days: set.size, years: [...years].map(([year, days]) => ({ year, days, tax: days >= TAX_DAYS })), stay: stayStatus(c, runs, set.size) };
+    return { id, c, runs, days: set.size, years: [...years].map(([year, days]) => ({ year, days, tax: days >= TAX_DAYS })), stay: stayStatus(c, runs, set.size) };
   }).sort((a, b) => a.c.name.localeCompare(b.c.name, 'en'));
 }
 

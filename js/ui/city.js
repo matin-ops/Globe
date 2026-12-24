@@ -5,6 +5,7 @@ import { MONTHS, MONTHS_SHORT, VISA, speedClass, visaText } from '../data.js';
 import { SCENE, comfort, goodMonths } from '../city.js';
 import { Dot, Flag, Icon } from './bits.js';
 import { Airbnb, Costs } from './costs.js';
+import { Nearby } from './nearby.js';
 import { Alert, Marking, Note, adviceUrl } from './country.js';
 import { Fit, Holidays, Money, Now, Offers, Practical } from './profile.js';
 
@@ -58,7 +59,8 @@ export function City({ id, data, entry, warning, month, finding, store, onCountr
 
     <${Now} profile=${{ ...profile, city: city.name, at: city.ll, tz: city.tz, zones: false }} />
     <${Offers} title="What is it like?" profile=${city} />
-    ${city.iata.length > 0 && html`<button class="wide" onClick=${() => onBase(city)}><${Icon} name="plane" size=${17} />See trips from here</button>`}
+    <${Nearby} key=${id} id=${id} city=${city} />
+    ${city.iata.length > 0 && html`<button class="wide" onClick=${() => onBase(city)}><${Icon} name="plane" size=${17} />See flights from here</button>`}
 
     <section class="block"><h2>Good to know</h2>
       <${Money} currency=${profile.cur} /><${Holidays} a2=${c.a2} /><${Practical} profile=${profile} link=${adviceUrl(warning)} />

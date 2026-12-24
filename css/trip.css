@@ -53,3 +53,10 @@
   .mini .textbtn:first-child { padding: 9px 14px; }
 }
 @media (max-width: 400px) { .stop-edit input { font-size: 15px; } }
+
+.passport { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.passport span { min-width: 0; }
+.passport b, .passport small { display: block; }
+.passport b { font-size: 14px; font-weight: 700; }
+.passport input { flex: none; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--solid); font-size: 14px; font-weight: 700; }
+@media (max-width: 860px) { .passport input { font-size: 16px; } }

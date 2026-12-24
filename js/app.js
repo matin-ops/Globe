@@ -15,7 +15,7 @@ import { MAX_COMPARE } from './costs.js';
 import { finderLegend, highlight } from './finder.js';
 import { FlightsPanel, useFlights } from './ui/flights.js';
 import { AddPlace, Trip, useTrip } from './ui/trip.js';
-import { Icon, Legend } from './ui/bits.js';
+import { Icon, Legend, saveFile } from './ui/bits.js';
 
 const mobileQuery = matchMedia('(max-width: 860px)');
 
@@ -47,10 +47,7 @@ function BackupMenu({ store, notify }) {
   const [open, setOpen] = useState(false);
   const file = useRef();
   const save = () => {
-    const url = URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `my-globe-${new Date().toISOString().slice(0, 10)}.json` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveFile(`my-globe-${new Date().toISOString().slice(0, 10)}.json`, store.exportBackup(), 'application/json');
     setOpen(false);
   };
   const load = async (e) => {
@@ -164,8 +161,9 @@ function App({ store, core }) {
   }, [mobile, sheet, selected, showMonth]);
 
   const stats = useMemo(() => statistics(core.countries, entries), [entries]);
-  const open = (id) => {
+  const open = (id, part) => {
     setSelected(id);
+    if (part) setTimeout(() => document.getElementById(part)?.scrollIntoView({ block: 'start' }), 60);
     if (isCity(id)) globe.current.flyTo(core.cities[id].ll, Math.max(3.4, globe.current.zoom)); else globe.current.showCountry(id);
   };
   const startFrom = (city) => { store.setBase(`@${city.iata[0]}`); flights.setUi({ view: 'base' }); setSelected(null); setTab('flights'); };

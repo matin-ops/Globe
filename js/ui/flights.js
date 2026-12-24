@@ -168,6 +168,7 @@ function Base({ flights, data, store, month, theme, onOpen }) {
   const focus = (key) => setUi({ focus: ui.focus === key ? null : key });
   const home = data.countries[idOf(place.a2)], dates = { on: ui.depart, back: ui.back };
   const free = home?.a2 === 'DE' || home?.visa?.[0] === 'eu';
+  const near = Object.entries(data.cities).filter(([, c]) => c.iata.some((code) => place.airports.includes(code)));
   const section = (id, label, hint, count, color, rows) => html`<section class="tripgroup" key=${id}>
     <h3><button aria-expanded=${ui.open[id] ? 'true' : 'false'} onClick=${() => setUi({ open: { ...ui.open, [id]: !ui.open[id] }, focus: null })}>
       <${Dot} color=${color} /><span>${label}<small>${hint}</small></span><em>${count}</em><${Icon} name="down" size=${16} /></button></h3>
@@ -175,6 +176,7 @@ function Base({ flights, data, store, month, theme, onOpen }) {
   </section>`;
   return html`${pickBase}
     ${!free && html`<p class="hint"><${Icon} name="passport" size=${17} /><span><b>Check your visa before the trip.</b> If your current visa allows only one entry, it may expire when you leave the country.</span></p>`}
+    ${near.map(([id, c]) => html`<button key=${id} class="wide" onClick=${() => onOpen(id, 'nearby')}><${Icon} name="map" size=${17} />Trips without a flight from ${c.name}</button>`)}
     <${Dates} ui=${ui} setUi=${setUi} second="Return (optional)" />
     <${Options} ui=${ui} setUi=${setUi} month=${month} />
     ${TRIPS.map((t) => { const list = base.countries.filter((c) => c.trip === t.id);

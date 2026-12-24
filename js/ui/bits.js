@@ -41,3 +41,10 @@ export const Toggle = ({ on, onChange, icon, label, hint }) => html`
   <button class="toggle" role="switch" aria-checked=${on ? 'true' : 'false'} onClick=${() => onChange(!on)}>
     <${Icon} name=${icon} /><span>${label}${hint && html`<small>${hint}</small>`}</span><i class="switch"></i>
   </button>`;
+
+// Bietet einen Text als Datei zum Herunterladen an
+export function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
