@@ -43,7 +43,7 @@ Bis zum Umzug liefert GitHub Pages die Seite aus dem Hauptverzeichnis von `main`
 | `data/cities.json` | Nomadenstädte, eine Zeile pro Stadt: Flughäfen (`iata`), Kosten in € pro Monat (`cost`), Nomaden-Szene 1 bis 3 (`scene`), Viertel (`areas`), Tageshöchstwerte (`hi`), Regen in mm (`rain`), Internet in Mbit/s (`fixed`, `mobile`) |
 | `js/costs.js` | Preisniveau, Kostenpunkte der Städte, eigene Zahlen, Airbnb-Link (ohne Oberfläche) |
 | `data/costs.json` | Preisniveau je Land (Deutschland = 100) und Kosten je Stadt, erzeugt von `npm run costs` |
-| `data/nearby.json` | Ausflugsziele je Stadt: Wikivoyage-Seite, Länge, Breite, Kurztext. Erzeugt von `npm run nearby` |
+| `data/nearby.json` | Ausflugsziele je Stadt: Wikivoyage-Seite, Länge, Breite, Kurztext. Erzeugt von `npm run nearby -- orte.json` |
 | `data/warnings.json` | Reisewarnungen, wird täglich von GitHub Actions erneuert |
 
 ## Zielfinder
@@ -89,7 +89,7 @@ Markierungen, Notizen, Reiseroute und die aktuelle Basis liegen nur im Browser d
 - **Airbnb-Monatspreise** (`airbnb`: unteres Viertel, Mitte, oberes Viertel, Anzahl): [Inside Airbnb](https://insideairbnb.com) (CC BY 4.0), ganze Wohnungen bis ein Schlafzimmer im Umkreis von 15 km, Preisabfragen über 28 bis 31 Nächte. Nur Städte ab 30 Angeboten.
 - **Eigene Zahlen**, etwa von Numbeo, gibt man im Stadtprofil ein. Sie bleiben im Browser und gehören nicht in dieses Repository.
 - **Links:** Airbnb und Google Flights bekommen Ort und Zeitraum über die Adresse. Beide Formate sind nicht offiziell beschrieben und können sich ändern.
-- **Ausflüge in der Nähe** (`data/nearby.json`): [Wikivoyage](https://en.wikivoyage.org/), Abschnitte „Go next“, Texte gekürzt. Diese Datei steht unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Entfernungen sind Luftlinie: bis 70 km Tagesausflug, bis 250 km Wochenende. Der Weg dorthin öffnet sich in Google Maps ([beschriebenes Linkformat](https://developers.google.com/maps/documentation/urls)).
+- **Ausflüge in der Nähe** (`data/nearby.json`): [Wikivoyage](https://en.wikivoyage.org/), Abschnitte „Go next“, Texte gekürzt. Städte mit weniger als sechs Vorschlägen bekommen die Orte im Umkreis von 120 km mit den ausführlichsten Seiten dazu. Koordinaten und Kurztexte aus [wikivoyage-geotagged](https://huggingface.co/datasets/yuiseki/wikivoyage-geotagged), Stand 01.09.2026 (Aufruf in `scripts/nearby-places.py`). Diese Datei steht unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Entfernungen sind Luftlinie: bis 70 km Tagesausflug, bis 250 km Wochenende. Der Weg dorthin öffnet sich in Google Maps ([beschriebenes Linkformat](https://developers.google.com/maps/documentation/urls)).
 - **Budgetstufe, Reisezeit, Regionen, Naturgefahren:** von Hand gepflegte Richtwerte.
 - **Wetter:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, nur nicht kommerziell). **Wechselkurse:** [Frankfurter](https://frankfurter.dev/). **Feiertage:** [Nager.Date](https://date.nager.at/), dort fehlen gut 30 Länder, z. B. Thailand, Malaysia und Indien. Die Quellen werden im Browser direkt abgefragt und zwischengespeichert.
 - **Stecker, Notruf, Merkmale:** von Hand gepflegte Richtwerte, unsichere Notrufnummern bleiben leer.

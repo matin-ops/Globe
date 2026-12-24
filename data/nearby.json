@@ -1,0 +1,1007 @@
+{
+"meta":{"checked":"2026-12-24","source":"Wikivoyage","license":"CC BY-SA 4.0"},
+"cities":{
+"almaty":[
+["Chimbulak",77.081,43.128,"A ski-resort in the mountains near Almaty, Kazakhstan"],
+["Cholpon-Ata",77.083,42.65,""],
+["Bishkek",74.612,42.875,"A relatively new city with few historical sites, but it makes a great place to start your trips to the…"],
+["Charyn Canyon",79.09,43.36,"A national park and a canyon in Almaty Province in Kazakhstan"],
+["Issyk Kul",77.25,42.417,"A lake in Kyrgyzstan"],
+["Tamchy",76.667,42.567,"A small city in Kyrgyzstan"]
+],
+"antalya":[
+["Kemer",30.55,36.6,"A tourist resort in Lycia on the Mediterranean coast of Turkey, about 40 km southwest of Antalya"],
+["Belek",31.05,36.85,"A beach resort in Pamphylia on the Mediterranean coast of Turkey, about 40 km east of Antalya"],
+["Manavgat",31.433,36.783,"A city in Pamphylia near the Mediterranean coast of Turkey, midway between Antalya and Alanya"],
+["Termessos",30.467,36.988,"An ancient city in the Pamphylia region of Turkey, in the mountains 30 km northwest of Antalya"],
+["Side",31.389,36.767,"A resort town in Pamphylia on the Mediterranean coast of Turkey, with a population of 11,000 in 2014"],
+["Alanya",32,36.55,"A large resort in Pamphylia on the Mediterranean coast of Turkey, with a population of 364,180 in 2022"]
+],
+"antigua":[
+["Guatemala City",-90.533,14.625,"The national capital, an hour's drive away"],
+["San Marcos La Laguna",-91.267,14.717,"Lake Atitlan"],
+["San Pedro la Laguna",-91.272,14.694,""],
+["Panajachel",-91.159,14.741,""],
+["Copán Ruinas",-89.15,14.833,"Mayan ruins across the border in Honduras"],
+["Quetzaltenango",-91.519,14.846,"The second largest city in Guatemala"]
+],
+"athens":[
+["Aegina",23.44,37.74,"One of the Saronic Gulf Islands, a triangle 11 km on each side"],
+["Poros",23.448,37.533,"A green island situated in the Saronic Gulf, 59 km (32 nautical miles) from the Piraeus harbour of Athens"],
+["Kea",24.333,37.617,"An island in Greece"],
+["Evvia",24,38.5,"Or Euboea, is the second-largest Greek island in area and population, after Crete, and in close proximity to…"],
+["Sounio",24.028,37.649,"Ktel bus starts from central Athens and also stop in some areas in south Athens"],
+["Corinth",22.933,37.933,"One of the oldest towns of Peloponnese, a port and the capital of the homonym region"],
+["Hydra",23.467,37.35,"One of the Saronic Gulf Islands in central Greece"],
+["Spetses",23.133,37.25,""],
+["Peloponnese",22.352,37.35,"A peninsula in southern Greece"],
+["Larissa",22.417,39.642,"The 4th largest city in Greece, and is in Thessaly, between Athens (355 km) and Thessaloniki (150 km)"],
+["Karditsa",21.917,39.367,"A city in Thessaly"],
+["Trikala",21.767,39.55,"A city in Thessaly with a good cafe and nightlife scene"]
+],
+"bangkok":[
+["Ayutthaya",100.565,14.355,"Ancient capital showcasing its many ruins, 1.5 hr away by bus or train"],
+["Bang Pa-In",100.583,14.233,"Its magnificent Summer Palace makes for a pleasant day trip"],
+["Damnoen Saduak",99.955,13.518,"Picture-perfect floating market on tourist steroids"],
+["Ko Kret",100.48,13.909,"Rustic island to the north of Bangkok renowned for pottery making, a pleasant day trip out of the concrete…"],
+["Nakhon Pathom",100.062,13.821,"Thailand's oldest city and site of the world's largest stupa"],
+["Amphawa",99.957,13.426,"Interesting floating market popular with the locals"],
+["Hua Hin",99.967,12.567,"Beach resort town with nearby waterfalls and national parks"],
+["Kanchanaburi",99.531,14.019,"The famous Bridge over the River Kwai, the Erawan Falls and Hellfire Pass"],
+["Phetchaburi",99.946,13.112,"Relaxed historic town with the Khao Wang mountain, colourful temples and delicious desserts"],
+["Khao Yai National Park",101.516,14.331,"Stunning mountainous scenery and some of Thailand's fledgling vineyards"],
+["Ko Samet",101.455,12.568,"The closest beach island to Bangkok with white sand beaches"],
+["Nakhon Ratchasima",102.087,14.971,"Main city in the Isaan region"]
+],
+"bansko":[
+["Pirin National Park",23.567,41.55,"UNESCO World Heritage National Park with over 27,000 ha, altitude 1,008–2,914 m, mountain landscapes with…"],
+["Melnik",23.395,41.524,"A traditional village in beautiful landscape"],
+["Dupnitsa",23.12,42.27,"A town in Central Western Bulgaria, under the slopes of Rila, the highest mountain in the country"],
+["Samokov",23.55,42.333,"A town in Central Western Bulgaria, under the slopes of the Rila mountain, south-east of the capital Sofia"],
+["Rila",23.133,42.133,"A town in Shopluk of Bulgaria, in the foothills of the southwestern Rila Mountains, on the banks of the…"],
+["Delčevo",22.767,41.967,"A town of over 11,000 people in very Eastern North Macedonia, close to the border with Bulgaria and the…"],
+["Rhodope Mountains",24.958,41.759,"A mountain massif and a cultural region in southern Bulgaria (83%) and northern Greece (17%)"],
+["Sofia",23.333,42.7,"The capital and largest city of Bulgaria, with about 2 million citizens (including suburbs)"],
+["Kyustendil",22.683,42.283,"A city in Central Western Bulgaria, under the slopes of the Osogovo Mountain which straddles the border with…"]
+],
+"barcelona":[
+["Canet de Mar",2.581,41.591,"Small enough to walk almost anywhere"],
+["Montseny Natural Park",2.396,41.781,"UNESCO Biosphere Reserve 40 km north-east of Barcelona"],
+["Montserrat (Spain)",1.836,41.592,"Visit the monastery nestled high in the mountains to see the Black Madonna or hike to the peak to earn a…"],
+["Parc del Garraf",1.834,41.286,"Large natural area south-west of Barcelona"],
+["Sant Cugat del Vallès",2.083,41.472,"Has one of the most interesting Romanesque cloisters in Catalonia, with many interesting carvings"],
+["Sitges",1.804,41.234,"A traditional beachside destination for the locals"],
+["Castelldefels",1.979,41.28,"Another typical beachside destination for the locals"],
+["Nature parks in Barcelona province",2.183,41.883,""],
+["Costa Brava",3.224,42.023,"The coast North of Barcelona has rocky cliffs and a mix of pebble beaches and sandy beaches"],
+["Figueres",2.965,42.267,"Home of the most impressive Salvador Dalí museum"],
+["Girona",2.821,41.984,"A quiet town with an ancient Jewish section, narrow streets, imposing walls and plenty of cafes"],
+["Tarragona",1.25,41.116,"Old Roman period capital of eastern Spain, and today small seaside city off the tourist trail compared to…"]
+],
+"batumi":[
+["Khulo",42.317,41.65,"Village in the mountains of Ajara, 3 hr drive east of Batumi"],
+["Sarpi",41.552,41.521,"Border village with Turkey, 15 km south of Batumi"],
+["Ozurgeti",41.983,41.933,"The town of 14,000 people (2024) in Georgia, capital of Guria region"],
+["Kutaisi",42.7,42.25,"Historically the capital of western Georgia, Kutaisi is a must visit for its two UNESCO World Heritage sites"],
+["Zugdidi",41.85,42.5,"Stopping off point on the way to Mestia and Svaneti"],
+["Trabzon",39.733,41,"Turkey – From the old bus terminal, near the centre, there is a marshrutka that runs by Rize until Trabzon…"]
+],
+"belgrade":[
+["Novi Sad",19.85,45.25,"The capital of Vojvodina, the northern Autonomous Province of Serbia, and the second largest city in Serbia"],
+["Sremski Karlovci",19.93,45.2,""],
+["Požarevac",21.19,44.62,"A city in Central Serbia"],
+["Šumadija",20.54,44.03,"A region in Central Serbia"],
+["Vršac",21.3,45.117,"A town in Serbia 84 km from Belgrade and 75 km from Timișoara in Romania, in the eastern part of Vojvodina…"],
+["Niš",21.896,43.319,"A city in Serbia"],
+["Užice",19.85,43.85,"A city in Western Serbia"]
+],
+"bengaluru":[
+["Nandi Hills",77.701,13.386,"Provides a panoramic view of sunrise and sunset"],
+["Chikballapur",77.724,13.434,""],
+["Bandipur National Park",76.627,11.662,"Famous for elephants, tigers, and precious sandalwood trees"],
+["Bhadra Tiger Reserve",75.667,13.467,"A tiger reserve on the catchment area of river Bhadra"],
+["Nagarhole National Park",76.151,12.06,""],
+["Srirangapatna",76.704,12.414,"Ranganathittu Bird Sanctuary, Mysore and Chamarajanagar come in a straight line"]
+],
+"bogota":[
+["Chía",-74.053,4.863,"A town just north of Bogotá in Cundinamarca, most famous for its 24-hour dance party at the steakhouse…"],
+["Choachí",-73.933,4.533,"A small town east of Bogotá, in Cundinamarca"],
+["Chingaza National Natural Park",-73.7,4.5,"A large protected natural area in the Andean highlands of Colombia"],
+["Funza",-74.217,4.717,"A small city and major suburb of Bogotá, in Cundinamarca"],
+["Zipaquirá",-74,5.017,"A cute colonial town of some 70,000 people about an hour north of Bogotá in the Cundinamarca province"],
+["Villavicencio",-73.633,4.15,"The capital of the Meta department of Colombia"]
+],
+"bucharest":[
+["Măgurele",26,44.346,"A small town south of Bucharest in Muntenia"],
+["Brașov",25.617,45.667,"A city in Transylvania, Romania"],
+["Constanța",28.638,44.173,"225 km east, is a beach resort on the Black Sea coast"],
+["Sinaia",25.551,45.35,"One of Romania's finest holiday resorts, deep into the Carpathian Mountains"],
+["Curtea de Argeș",24.683,45.133,""],
+["Ștefănești",24.953,44.872,"A town of 15,000 people (2011) in Muntenia, loaded with historical heritage"]
+],
+"budapest":[
+["Budakeszi",18.929,47.51,"A town in Pest County in the Budapest metropolitan area"],
+["Érd",18.92,47.377,""],
+["Esztergom",18.74,47.786,"A town in the Danube Bend region, on the right bank of the river Danube, that is, on the border between…"],
+["Gödöllő",19.367,47.6,"A city of 32,000 people (2017) in Pest County, about 30 km east of Budapest"],
+["Pomáz",19.02,47.643,"A town in the Danube Bend region"],
+["Ráckeve",18.945,47.163,"A town on the southern end of the Csepel Island in Pest County about 40 km south of Budapest"],
+["Szentendre",19.067,47.667,"A town in the Danube Bend region, on the right (western) bank of the Danube, 19 km north of Budapest"],
+["Vác",19.133,47.783,"A town in the Danube Bend region"],
+["Eger",20.375,47.899,"A historic town in Northern Hungary, capital of Heves County, situated between the Mátra and Bükk mountains"]
+],
+"buenos-aires":[
+["La Plata",-57.954,-34.921,"Located 56 kilometres south of Buenos Aires, La Plata is easily accessible with buses running from Retiro…"],
+["Capilla del Señor",-59.1,-34.3,"A quaint old town filled with memories of colonial times, it is ideal for a weekend visit"],
+["Tigre",-58.58,-34.41,"A town up the river delta where people can go shopping or take boats to go further up river to explore the…"],
+["Luján",-59.116,-34.567,"Famous for its incredible (although controversial) zoo and its world famous cathedral"],
+["Colonia",-57.844,-34.471,"A historic town in Uruguay that can be reached from the same ferry terminal"],
+["Martínez (Argentina)",-58.509,-34.492,"Affluent suburb"],
+["Adrogué",-58.383,-34.8,"A distinguished residential area 23 km south of the city, with numerous cobbled streets, lush trees and…"],
+["San Antonio de Areco",-59.467,-34.25,"Located 113 km from the city of Buenos Aires, Areco is an old-fashioned village with quaint colonial…"],
+["Montevideo",-56.182,-34.884,"Uruguay's capital, just across the \"Rio de la Plata\""]
+],
+"busan":[
+["Geoje",128.58,34.85,"Korea's second largest resort island, now directly accessible by bridge and slightly over an hour away by…"],
+["Miryang",128.748,35.493,"A peaceful country town and location for many Korean films, 1 hour away by bus or direct train"],
+["Ulsan",129.317,35.55,"1 hour away on the Donghae train line, where hiking abounds"],
+["Yangsan",129.032,35.344,"A small city where can go by subway Line 2 from Busan"],
+["Gyeongju",129.217,35.85,"Arguably Korea's cultural capital, just over an hour away by bus or direct train"],
+["Jinju",128,35.2,"A quiet city known for its fortress, 1.5 hours away by bus"],
+["Tsushima",129.33,34.42,"An island and city in Nagasaki (prefecture)"],
+["Fukuoka",130.4,33.583,"The capital of Fukuoka prefecture and the largest city on the island of Kyushu"]
+],
+"canggu":[
+["Seminyak",115.167,-8.683,"A beach town in South Bali north of Legian and Kuta"],
+["Tanah Lot",115.087,-8.621,""],
+["Kuta",115.167,-8.733,"The best known tourist resort area on the island of Bali, Indonesia"],
+["Jimbaran",115.174,-8.769,"A small town in South Bali with many high-end resorts and villas"],
+["Sanur",115.267,-8.683,"A town on the east coast of South Bali"],
+["Candidasa",115.567,-8.5,"A coastal town in East Bali"],
+["Bedugul",115.167,-8.283,"A village and surrounding rural area in the mountain range of Central Bali"],
+["Tabanan",115.122,-8.551,"A town in Central Bali"]
+],
+"cape-town":[
+["Robben Island",18.368,-33.807,""],
+["Boulders Beach",18.45,-34.196,""],
+["Simon's Town",18.438,-34.192,"Located at the east side (False Bay side) of the Cape Peninsula near Cape Town, South Africa and is home to…"],
+["Hout Bay",18.354,-34.045,"Also known as the \"Republic\" of Hout Bay by its locals — is a beautiful bay on the Atlantic coast"],
+["Noordhoek",18.361,-34.099,"Experience one of the most scenic drives in the world"],
+["Kalk Bay",18.448,-34.128,"A small fishing harbour along the east coast of the Cape Peninsula to the south of Cape Town"],
+["Melkbos",18.444,-33.716,"A beautiful seaside town of 12,000 people (2011) on the north-western fringe of the Cape Town Metropolis"],
+["Bontebok National Park",20.45,-34.067,""],
+["Overberg",19.892,-34.633,"An area rich in biodiversity between Cape Town and the Garden Route"]
+],
+"cebu":[
+["Moalboal",123.393,9.94,"A small town on the south-west side of Cebu Island"],
+["Camotes Islands",124.4,10.667,"Fast ferry from Cebu city (to Poro port) or by Jomalia ferry from Danao to Consuelo port (bus from Cebu City…"],
+["Bantayan",123.73,11.22,"An island that is part of Cebu Province"],
+["Oslob",123.431,9.521,"South of Cebu, known for whale shark watching, can be visited en route to Dumaguete"],
+["Dumaguete",123.306,9.308,"Capital of a neighboring province, with a relaxed bar scene and good diving nearby"],
+["Bacolod",122.95,10.667,"Capital of a neighboring province and second-largest city in the Visayas, is reachable by taking a bus to…"]
+],
+"chania":[
+["Plakias",24.383,35.183,"A village in Rethymno region of Crete"],
+["Rethymno",24.467,35.367,"A beautiful city on the island of Crete in Greece"],
+["Bali (Crete)",24.783,35.412,""],
+["Paleochora",23.75,35.25,"A small town of about 2000 inhabitants nestling 75 km southwest of Chania, under the immense White Mountains…"],
+["Heraklion",25.133,35.333,"The major city and capital of Crete, the largest of the Greek islands"],
+["Epano Vatheia",25.233,35.283,"A village in Heraklion Prefecture"]
+],
+"chiang-mai":[
+["Chiang Dao",98.967,19.367,"An hour north of the city, and a good starting point for treks into the mountains"],
+["Doi Inthanon National Park",98.487,18.588,"The highest peak in Thailand (2,599 m), 60 km SW of Chiang Mai"],
+["Mae Rim",98.945,18.914,"20 minutes (15 km) north of the city with the Mae Sa valley leading to Samoeng and an interesting temple (Wat…"],
+["Chiang Rai",99.839,19.902,"A relaxed city 3 hours north, and a transit point on the way to the Golden Triangle and Laos"],
+["Lampang",99.5,18.3,"Urban Northern Thailand without the commercialism, 100 km SE of Chiang Mai"],
+["Lamphun",99.012,18.086,"A scenic town with a long history and a longan festival, 26 km SE of Chiang Mai"],
+["Nan",100.783,18.783,"The former capital of a small kingdom filled with history and temples and surrounded by mountains"],
+["Pai",98.437,19.359,"A tourist-oriented town, offering a relaxed atmosphere with a broad traveller & backpacker scene"],
+["Mae Hong Son",97.97,19.301,"A picturesque little town with lush valleys, rocky streams and a small lake, 235 km from Chiang Mai on Rte…"],
+["Chiang Khong",100.4,20.267,"A riverside border town in Chiang Rai Province, Northern Thailand"],
+["Mae Sai",99.884,20.427,"The northernmost city of Thailand"]
+],
+"cluj":[
+["Turda",23.867,46.533,"A city famous for its world class mine and a gorge nearby, 40 min by bus"],
+["Brașov",25.617,45.667,"There is only a daily bus to Brasov early in the morning 06:30 that leaves from Autogare North (at the other…"],
+["Slănic",25.939,45.233,"A charming spa town in Prahova county, Muntenia, 40 km away from Ploiești"],
+["Sibiu",24.143,45.787,"A town in southern Transylvania, Romania, 280 km by road from Bucharest"],
+["Sighișoara",24.791,46.217,"A city on the Tarnava River in Mures county, in the historic region of Transylvania"],
+["Deva",22.914,45.878,"The county seat and biggest city of Hunedoara County, Transylvania, Romania"]
+],
+"corralejo":[
+["Caleta de Fuste",-13.87,28.384,"A popular destination on the island for British tourists and expatriates, and for golfers from mainland…"],
+["Lanzarote",-13.633,29.035,"One of the Canary Islands, in the Atlantic Ocean west of North Africa and southwest of mainland Spain"],
+["Yaiza",-13.767,28.933,"A village on the island of Lanzarote"],
+["Arrecife",-13.551,28.962,"The capital city of Lanzarote, with the island's airport and sea port, and a population in 2022 of 63,750"],
+["Playa Blanca",-13.831,28.865,"A beach resort and ferry port on the south coast of Lanzarote, some 50 km southwest of the capital Arrecife"],
+["Graciosa (Canary Islands)",-13.507,29.255,"The smallest inhabited island of the Canary Islands archipelago"]
+],
+"cuenca":[
+["El Cajas National Park",-79.26,-2.82,"A protected natural area in the Andean Highlands of Ecuador"],
+["Machala",-79.967,-3.267,"One of the largest cities in Ecuador and is a part of the Coastal Lowlands of Ecuador"],
+["Alausi",-78.833,-2.2,"A village in the Andean Highlands of Ecuador"],
+["Guamote",-78.717,-1.933,"A small mountain community of about 3,000 persons in the Andean highlands of Ecuador"],
+["Zaruma",-79.617,-3.683,"A city in the Coastal Lowlands of Ecuador"]
+],
+"cusco":[
+["Pisac",-71.858,-13.424,"Colorful marketplace, climb up to the expansive ruins to the religious site and cemetery behind"],
+["Ollantaytambo",-72.267,-13.25,"Religious center that doubled as a fortress during the Spanish conquest"],
+["Machu Picchu",-72.546,-13.163,"The atmospheric ruin perched below the Andes and above the jungle"],
+["Choquequirao",-72.9,-13.4,"Like Machu Picchu a big Inca ruin area at the edge of a mountain with great view"],
+["Ausangate circuit",-71.321,-13.671,"A high-altitude, dramatic alternative to the treks above, without historic sites but with amazing scenery"],
+["Aguas Calientes",-72.524,-13.154,"A small town at the bottom of the valley next to Machu Picchu, and the principal access point to the site"]
+],
+"da-nang":[
+["Chàm Islands",108.68,15.95,"20 km across the bay from Da Nang"],
+["Hoi An",108.333,15.883,"Only 45 minutes away by bus or taxi"],
+["Lăng Cô",108.073,16.251,""],
+["Hue",107.579,16.473,"The ancient capital and gateway to northern Vietnam, 2 hr by bus"],
+["Dong Hoi",106.6,17.483,"A sleepy beach and seaside town with all the necessary infrastructure"],
+["Quảng Ngãi",108.8,15.12,"A city in the Central Coast region of Vietnam"]
+],
+"dahab":[
+["Sharm el-Sheikh",34.33,27.912,"A large resort at the south tip of the Sinai Peninsula in Egypt"],
+["Mount Sinai",33.974,28.534,""],
+["Nuweiba",34.667,29.05,""],
+["Eilat",34.95,29.55,"The only Israeli city on the Red Sea"],
+["Aqaba",35,29.51,"Jordan's only port city"],
+["Taba Heights",34.799,29.386,"A town on the Sinai Peninsula, Egypt"]
+],
+"dharamshala":[
+["Bir",76.726,32.044,"A village with a Tibetan and Indian population, known for its Buddhist monasteries and paragliding centre…"],
+["Dalhousie (India)",75.98,32.53,"A small hill station close to Pathankot"],
+["Palampur",76.55,32.117,"A beautiful valley famous for its tea gardens, agricultural university, temples"],
+["Sidhbari",76.37,32.18,"Outside lower Dharamshala is an ideal getaway from the tourist traffic and to experience life in a typical…"],
+["Amritsar",74.874,31.634,"The holy Sikh city of and its Golden Temple is a 6-hr bus journey away"],
+["Manali",77.17,32.204,"The next hub for journeys deeper into the mountains"]
+],
+"dubai":[
+["Sharjah",55.392,25.358,"The third largest city in the United Arab Emirates and the capital of Sharjah emirate"],
+["Umm al Quwain",55.6,25.5,""],
+["Abu Dhabi",54.367,24.467,"The federal capital and the seat of the three branches of government of the United Arab Emirates"],
+["Ras al Khaimah",55.95,25.783,"The most northern of the seven emirates of the United Arab Emirates, and borders the Omani exclave Musandam"],
+["Fujairah",56.333,25.267,"The eastern terminus of the embryonic Etihad Rail network"],
+["Al Ain",55.752,24.223,"The garden city of United Arab Emirates"]
+],
+"el-zonte":[
+["La Libertad",-89.32,13.483,"A great beach with long, wide stretches of sand and blue waters"],
+["Acajutla",-89.8,13.6,"A small Pacific coast city in Western El Salvador"],
+["Santa Ana (El Salvador)",-89.533,13.983,"The second largest city of El Salvador and a very important one in terms of agriculture and coffee production…"],
+["San Salvador",-89.19,13.69,"The capital city of El Salvador, approximately in the center of the country in a valley near the base of the…"],
+["Ahuachapan",-89.848,13.926,""],
+["Berlín (El Salvador)",-88.533,13.5,"A city in the department of Usulután, El Salvador"]
+],
+"ericeira":[
+["Lisbon",-9.135,38.707,"The capital of Portugal"],
+["Queluz",-9.266,38.751,"Home of Queluz National Palace"],
+["Óbidos",-9.15,39.35,"A beautiful village dominated by an old medieval castle"],
+["Mafra",-9.333,38.933,"A charming town with a monastery"],
+["Sintra",-9.39,38.797,"A beautiful UNESCO World Heritage site town 40 minutes by car/train from Lisbon"],
+["Cascais",-9.417,38.7,"A pretty town on the bay of the same name, on the Estoril coast, 40 minutes by train from Lisbon (Cais do…"],
+["Almada",-9.156,38.68,"A city connected to/from Lisbon via ferry boats at Cacilhas and connected by train at Pragal and roadway via…"],
+["Setúbal",-8.883,38.533,"Capital of the district, and starting point for visits to Arrábida Nature Park, Troia, and the Sado river"],
+["Fátima",-8.666,39.626,"The city and the Marian shrine of the worldwide famous apparitions of the Virgin Mary"],
+["Nazaré",-9.07,39.599,"A lovely village that became an international surf spot and entered the Guinness Book of Records for its…"],
+["Tomar",-8.417,39.6,"The city of the Knights Templar: it is highly recommended to visit the medieval castle and the Convent of…"]
+],
+"florianopolis":[
+["Balneário Camboriú",-48.635,-26.991,"A resort city in the state of Santa Catarina"],
+["Garopaba",-48.613,-28.023,"A town on the South coast of the state of Santa Catarina in Brazil"],
+["Florianopolis",-48.626,-27.572,""],
+["Blumenau",-49.05,-26.933,"A city in the Itajaí Valley, in Santa Catarina State, Southern Brazil"],
+["Serra do Itajaí National Park",-49.35,-27.2,""],
+["Penha",-48.646,-26.769,"A city of 33,000 people (2020) in Santa Catarina"]
+],
+"fukuoka":[
+["Dazaifu",130.524,33.513,"A site of pilgrimage every new year for Japanese students, this small town houses the beautiful Dazaifu…"],
+["Kurume",130.517,33.317,"Famous for its ramen noodles, 30 min from Tenjin by train"],
+["Karatsu",129.967,33.45,"A city in Saga Prefecture, Japan"],
+["Yoshinogari",130.4,33.317,"A town of 16,000 people (2017) in Saga Prefecture, Japan"],
+["Beppu",131.491,33.285,"And its famous Hells (unique hot springs for viewing) is a potential day trip at 2 hr via Sonic Limited…"],
+["Nagasaki",129.867,32.783,"The capital of Nagasaki prefecture on the island of Kyushu, Japan"]
+],
+"funchal":[
+["Calheta",-17.167,32.733,"Town, home to one of the only working sugarcane mills / rum distilleries on Madeira"],
+["Câmara de Lobos",-16.967,32.65,"The \"chamber of the sea lions\" is a town near Funchal"],
+["Machico",-16.767,32.7,"Second biggest city on Madeira"],
+["Porto da Cruz",-16.848,32.749,"Beach village in the northeastern corner of the island"],
+["Santa Cruz (Madeira)",-16.831,32.675,"City and home of the Madeira airport"],
+["Santana (Madeira)",-16.882,32.806,"Town, home to its colorful historic thatched houses"],
+["Porto Santo",-16.322,33.084,"A wonderful quiet beach community, Porto Santo is a small island on the North-East of Madeira can be reached…"]
+],
+"goa":[
+["Amboli",73.998,15.963,"Around 130 km from Goa, Amboli is one of the most preferred destinations for visitors, especially for…"],
+["Palolem",74.023,15.009,"A village in South Goa, India"],
+["Panaji",73.83,15.48,"The capital city of the tiny state of Goa in India"],
+["Margao",73.95,15.3,"The second largest city in the Indian state of Goa, 33 km from the state capital Panaji"],
+["Gokarna",74.317,14.55,"Around 132 km from Goa and exact replica of Goa"],
+["Ratnagiri",73.3,16.994,"The scenery of this place has been demonstrated by an integration of good civilization and natural geography"]
+],
+"mauritius":[
+["Port Louis",57.5,-20.167,"Capital of Mauritius"],
+["Curepipe",57.526,-20.319,"A sprawling town in the centre of Mauritius"],
+["Quatre Bornes",57.479,-20.265,"A town in Mauritius"],
+["Vacoas-Phoenix",57.475,-20.3,"One of the major towns found in the island nation of Mauritius"],
+["Blue Bay",57.719,-20.441,"Bluest water and most amazing white sand beaches you will ever see"],
+["Chamarel",57.383,-20.417,"A city in Mauritius"],
+["Flic en Flac",57.37,-20.282,"A local fishing village that has expanded to become a popular destination for tourists and expats"],
+["Mahebourg",57.7,-20.4,"A city in Mauritius"]
+],
+"guadalajara":[
+["Tequila",-103.837,20.883,"A town in Jalisco, Mexico, near Guadalajara, that is famous for being the birthplace of the eponymous tequila…"],
+["Guanajuato",-101.257,21.018,"275 km. A beautiful mountain colonial town and a UNESCO World Heritage Site. A variety of mines are there to…"],
+["San Juan de los Lagos",-102.331,21.246,"145 km. The second-most visited pilgrimage site in Mexico (after the Basílica de Guadalupe in Mexico City)"],
+["Puerto Vallarta",-105.25,20.617,"330 km. Nearby are the coastal villages Bucerias, Sayulita and San Francisco (Mexico)"],
+["Tepic",-104.9,21.5,"205 km. The capital of Nayarit"],
+["Sayula",-103.598,19.879,"A small colonial town in a mountainous region of southwestern Mexico in the state of Jalisco"]
+],
+"hanoi":[
+["Co Loa",105.87,21.121,""],
+["Sa Pa",103.867,22.35,"A town in a beautiful, mountainous region of northern Vietnam on the border with China"],
+["Cao Bang",106.25,22.673,"Featuring the beautiful Ban Gioc Waterfall, is five hours away by bus, near the Chinese border"],
+["Cuc Phuong National Park",105.608,20.317,"Is the largest national park in Vietnam and an easy day-trip from Hanoi"],
+["Ninh Binh",105.905,20.254,"A city of 300,000 people (2025) in Ninh Binh Province of North Vietnam"],
+["Haiphong",106.683,20.85,""]
+],
+"ho-chi-minh-city":[
+["Cu Chi",106.467,10.967,"Day-trips are tirelessly flogged by travel agencies around Pham Ngu Lao, and can be done as a half-day trip…"],
+["Vung Tau",107.067,10.35,"City with good beaches, about 2 hr away by bus, or less by boat along the Saigon River"],
+["Can Tho",105.783,10.033,"The biggest city of the Mekong Delta and famous for its floating market, delicious food, and fresh fruits"],
+["Da Lat",108.438,11.942,"Popular hill station built by the French, offering a temperate mountainside \"European\" escape"],
+["Mui Ne",108.283,10.933,"Popular beach resort about 4-6 hr away by bus"],
+["Tây Ninh",106.1,11.3,"Cao Dai Holy See and Ba Den mountain"],
+["Phnom Penh",104.921,11.565,"A 6-hr bus journey to the capital of Cambodia ranges from US$10–12 (210,000-252,000 dong)"]
+],
+"hoi-an":[
+["Da Nang",108.133,16.067,"Largest city in central Vietnam and a seaside place with almost too many people, just 24 km north of Hoi An"],
+["Chàm Islands",108.68,15.95,""],
+["Lăng Cô",108.073,16.251,""],
+["Bach Ma National Park",107.867,16.2,""],
+["Hue",107.579,16.473,"The former imperial capital, a few hours away by car or train"],
+["Quảng Ngãi",108.8,15.12,"A city in the Central Coast region of Vietnam"]
+],
+"hong-kong":[
+["Macau",113.55,22.167,"The former Portuguese colony and largest gambling haven in the world, is an hour away by TurboJet ferry…"],
+["Shenzhen",114.1,22.55,"Mainland China's boomtown just across the border, can be reached by high speed rail in less than 20 minutes"],
+["Guangzhou",113.267,23.133,"Capital of mainland China's Guangdong Province, can be reached by train in around 45 minutes by HSR from West…"],
+["Dongguan",113.717,23.033,""],
+["Zhongshan",113.367,22.524,"A city in Guangdong Province just north of Zhuhai"],
+["Houjie",113.666,22.939,"A town in Dongguan City, China, on the east bank of the Pearl River"]
+],
+"istanbul":[
+["Edirne",26.567,41.667,"Two hours to the northwest, is a beautiful historic city, and was the Ottoman capital before power moved to…"],
+["Bursa",29.067,40.183,"A large city in the Southern Marmara region of Turkey, 20 km inland from the Marmara coast"],
+["Iznik",29.719,40.429,""],
+["Uludağ",29.221,40.069,"A mountain of 2543 m (8343 ft) elevation which gives its name to a national park and ski resort"],
+["Eastern Marmara",29.91,40.51,"The portion of Marmara Region bounded by Istanbul to the northwest, the Western Black Sea Region to the east…"],
+["Izmit",29.917,40.767,""]
+],
+"koh-phangan":[
+["Ang Thong National Marine Park",99.678,9.545,"2 hours away by boat and a great place for a day-trip only (snorkelling, swimming, kayaking, viewpoint over…"],
+["Ko Samui",99.998,9.5,"The biggest and most touristy island (on the east coast) of Thailand, many boats departing for there from 250…"],
+["Ko Tao",99.836,10.092,"\"the biggest dive school on the planet\" (Songserm express ferry leaving Thong Sala at 12:30 for 250 baht)"],
+["Lamai",100.042,9.464,"A beach on the southeast coast of Ko Samui, Thailand"],
+["Chaweng",100.052,9.541,"A beach on the east coast of Ko Samui"],
+["Surat Thani",99.329,9.141,"Closest city on the mainland"]
+],
+"koh-samui":[
+["Ang Thong National Marine Park",99.678,9.545,"Scuba and snorkelling within striking distance"],
+["Ko Pha-ngan",100.04,9.73,"Home of the infamous Full Moon Party in Haad Rin, but there are also near-untouched landscapes—and detox…"],
+["Ko Tao",99.836,10.092,"Among the best places in Thailand to learn to dive"],
+["Khao Lak",98.252,8.664,"Resort region and diving centre, gateway to the Similan and Surin Islands"],
+["Krabi Province",98.92,8.06,"A popular beach destination on the Andaman Sea in Southern Thailand"],
+["Surat Thani",99.329,9.141,"The mainland's closest big city"]
+],
+"kotor":[
+["Prčanj",18.742,42.458,"A hamlet 4 km away"],
+["Bar",19.1,42.1,"A city and biggest port of Montenegro"],
+["Tivat",18.7,42.43,"Home to a marina for the elite's yachts"],
+["Herceg Novi",18.531,42.453,"A very popular destination for tourists from the neighbouring Serbia, and, to a lesser extent from Russia"],
+["Cetinje",18.922,42.393,"Interior old capital of Montenegro"],
+["Lovćen National Park",18.867,42.367,""],
+["Perast",18.699,42.487,"A small city in Montenegro"],
+["Dubrovnik",18.108,42.64,"2 hours and 15 minutes by car direction Kotor"]
+],
+"krakow":[
+["Auschwitz-Birkenau",19.178,50.036,"Former German Nazi camp outside city of Oświęcim, from Kraków"],
+["Wieliczka",20.066,49.989,"From Kraków, is the location of ancient salt mines, one of the original 12 UNESCO World Heritage Sites and a…"],
+["Niepołomice",20.216,50.033,"A town in Małopolskie Province in the south of Poland, 25 km southeast of Kraków"],
+["Kalwaria Zebrzydowska",19.683,49.867,"A small town in Małopolskie Province in southern Poland, with a beautiful UNESCO-listed monastery"],
+["Bochnia",20.433,49.967,"Historic salt mine, older than Wieliczka"],
+["Wadowice",19.5,49.883,"Southwest is the birthplace of Karol Wojtyła, John Paul II"],
+["Bielsko-Biała",19.044,49.822,"Southwest city with cosy old town and many beautiful buildings from Austro-Hunagrian times"],
+["Katowice",19,50.25,"A major city in South Poland with rich industrial heritage"],
+["Tarnów",20.989,50.013,"The second largest city in the region with a beautiful main market"],
+["Zakopane",19.967,49.3,"South in the Tatra Mountains is considered to be the Polish winter sport capital"],
+["Częstochowa",19.117,50.8,"Northwest is the most important pilgrim's place in Central Europe"],
+["Warsaw",21,52.1,"The capital city of the country"]
+],
+"kuala-lumpur":[
+["Genting Highlands",101.793,3.424,"40 min by road on the East Coast Highway, has cooler weather, theme parks for the kids and a casino for the…"],
+["Fraser's Hill",101.737,3.712,"A bit further than Genting"],
+["Kuala Selangor",101.25,3.35,"1 hr north-west of Kuala Lumpur, is notable for its fireflies that flash in unison, and seafood restaurants"],
+["Klang",101.45,3.033,"Royal capital of Selangor state with a few interesting old buildings and restaurants"],
+["Pulau Ketam",101.249,3.022,"At the mouth of the River Klang and its Chinese fishing villages make for an interesting day trip"],
+["Putrajaya",101.667,2.917,"Malaysia's megalomanic new federal administrative centre is 30 km to the south (20 min by KLIA Transit train)"],
+["Ipoh",101.07,4.6,"Around 90 minutes by train, Ipoh is well known for its food and colonial buildings"],
+["Malacca",102.256,2.206,"If you have more days to spend in Malaysia, a must-visit is the historical town of Malacca, a UNESCO World…"],
+["Cameron Highlands",101.339,4.529,"About 200 km north of Kuala Lumpur, Cameron Highlands offers cooler weather and lovely highland landscapes"],
+["Taman Negara",102.467,4.7,"The largest National Park on Peninsular Malaysia with plenty of activities for those wanting to connect with…"]
+],
+"kuta-lombok":[
+["Senggigi",116.047,-8.5,"The principal tourism town on the west coast of the island"],
+["Mataram",116.117,-8.583,"The main city on the island and the provincial capital, not a lot to see there, has a mall, and an…"],
+["Tanjung",116.15,-8.35,"The capital of the North Lombok Regency, small city in the northwest, lies at the foot of Mount Rinjai's…"],
+["South Lombok",116.267,-8.7,"Almost impossibly beautiful isolated bay in the southeast which is earmarked for high end resort development"],
+["Tetebatu",116.421,-8.553,"Village on the southern edge of the Mount Rinjani National Park with wonderful scenery"],
+["Mount Rinjani",116.467,-8.417,"An active volcano and a national park in Lombok and one of the largest mountains in Indonesia"],
+["Sumbawa",118.003,-8.783,"An island off the beaten track"]
+],
+"lagos":[
+["Monchique",-8.633,37.317,"A spa town in the Algarve"],
+["Silves",-8.439,37.187,"A city in the Algarve"],
+["Portimão",-8.7,37.133,"The second biggest city in the Algarve, Portugal, and famous for its fresh fish restaurants, grilled sardines…"],
+["Faro",-7.917,37.033,"A city in the Algarve region of Portugal that is a popular sun destination in the summer, and a base for…"],
+["Albufeira",-8.25,37.083,"A city (cidade) and municipality (concelho) in the district of Faro (Algarve)"],
+["Carvoeiro",-8.467,37.1,"A village in Algarve"]
+],
+"lake-atitlan":[
+["Panajachel",-91.159,14.741,"Lake Atitlan's most-visited town, and one of the best places to watch sunsets over the lake"],
+["San Pedro la Laguna",-91.272,14.694,"A more densely-packed town with a backpacker scene"],
+["San Marcos La Laguna",-91.267,14.717,"\"less party, more meditation\" than San Pedro, while still very touristy"],
+["Santiago Atitlán",-91.233,14.633,"A major local town on an inlet at south side of Lake Atitlán, with less tourist infrastructure, famous for a…"],
+["Santa Cruz la Laguna",-91.207,14.745,"A small village on north side of Lake Atitlán where you can get away from it all, but still be a short boat…"],
+["Jaibalito",-91.219,14.738,"Probably the least developed village around the lake with its own lancha stop, which is just as well as the…"],
+["San Juan (Guatemala)",-91.283,14.7,"An emerging destination next to San Pedro"],
+["San Antonio Palopo",-91.117,14.7,"A laid-back and simple Mayan village"],
+["Central Highlands (Guatemala)",-90.24,15.45,"The region around Guatemala City, stretching northwards to the Northern Lowlands in Guatemala"]
+],
+"las-palmas":[
+["Maspalomas",-15.588,27.746,"A tourist resort in the south of the island of Gran Canaria"],
+["San Cristóbal de La Laguna",-16.32,28.48,"A city in Tenerife"],
+["Teide National Park",-16.637,28.268,"Europe's most visited national park with over 4 million visitors in 2016"],
+["Santa Cruz de Tenerife",-16.25,28.467,"The capital and largest city of Tenerife"],
+["Puerto de la Cruz",-16.55,28.417,"A city on the island of Tenerife"],
+["Güímar",-16.41,28.315,"A town on the island of Tenerife in the Canary Islands archipelago"]
+],
+"lima":[
+["Callao",-77.098,-12.02,"A constitutional region in the Peruvian coast conurbation to Lima"],
+["Huancayo",-75.217,-12.067,"Can be reached by taking a scenic train trip through the Andes"],
+["Tarma",-75.691,-11.42,"The \"Pearl of the Andes\""],
+["Huaral",-77.208,-11.495,"A city in the coastal region of Peru"]
+],
+"limassol":[
+["Tsada",32.481,34.837,"Located high in the hills northeast of Paphos, Tsada is a charming and traditional Cypriot village set amid…"],
+["Lefkara",33.3,34.867,"A small, beautiful town, 30 km away"],
+["Ayia Napa",34,34.983,"A tourist location at the easternmost end of the Republic of Cyprus"],
+["Kapparis",34.008,35.053,"A village close to Paralimni on the coast of Cyprus"],
+["Protaras",33.983,35.033,"A lively town that stretches along the famous Fig Tree Bay in Cyprus"],
+["Paralimni",33.983,35.033,""]
+],
+"lisbon":[
+["Óbidos",-9.15,39.35,"A beautiful village dominated by an old medieval castle"],
+["Mafra",-9.333,38.933,"A charming town with a monastery"],
+["Ericeira",-9.417,38.967,"A gorgeous seaside resort near Mafra, well known to surfers worldwide"],
+["Sintra",-9.39,38.797,"A beautiful UNESCO World Heritage site town 40 minutes by car/train from Lisbon"],
+["Cascais",-9.417,38.7,"A pretty town on the bay of the same name, on the Estoril coast, 40 minutes by train from Lisbon (Cais do…"],
+["Almada",-9.156,38.68,"A city connected to/from Lisbon via ferry boats at Cacilhas and connected by train at Pragal and roadway via…"],
+["Setúbal",-8.883,38.533,"Capital of the district, and starting point for visits to Arrábida Nature Park, Troia, and the Sado river"],
+["Palmela",-8.899,38.567,"A hill town with a castle, with amazing views, near the city of Setúbal"],
+["Fátima",-8.666,39.626,"The city and the Marian shrine of the worldwide famous apparitions of the Virgin Mary"],
+["Nazaré",-9.07,39.599,"A lovely village that became an international surf spot and entered the Guinness Book of Records for its…"],
+["Tomar",-8.417,39.6,"The city of the Knights Templar: it is highly recommended to visit the medieval castle and the Convent of…"]
+],
+"luang-prabang":[
+["Huay Xai",100.417,20.283,"For those departing by boat to Thailand this is the necessary stopover"],
+["Vang Vieng",102.45,18.933,"The next stop on the backpacker circuit for many younger travellers"],
+["Phonsavan",103.217,19.45,"Starting point for Plain of Jars UNESCO world heritage sites"],
+["Nong Khiaw",102.611,20.571,"To the north"],
+["Muang Ngoi Neua",102.675,20.709,"A small riverside village in Northern Laos wedged in between karst mountains at the confluence of the Nam…"],
+["Vientiane",102.614,17.963,"The capital of Laos, with stunning temples, vibrant night markets, beautiful French-Indochinese architecture…"]
+],
+"madrid":[
+["Alcalá de Henares",-3.364,40.482,"A city 30 km northeast of Madrid"],
+["Aranjuez",-3.605,40.036,"An historic municipality (population 47,000) at the confluence of the Tajo and Jarama rivers"],
+["Chinchón",-3.426,40.139,"A medieval town of 5,200 people (2018) close to Madrid in Spain"],
+["El Escorial",-4.148,40.589,""],
+["Toledo",-4.024,39.857,"A historic city in Castilla La Mancha, sitting majestically above the Tagus River and denoted a UNESCO…"],
+["Ávila",-4.683,40.65,"A city in Castile and León in northern Spain, 120 km northwest of Madrid"],
+["Segovia",-4.167,40.95,"A city in Castile and León in northern Spain, with a population of 51,000 in 2023"]
+],
+"manila":[
+["Pasay",121,14.55,"While it is just another chaotic suburban neighbor, Manila's \"tourist belt\" extends to areas built on land…"],
+["Tagaytay",120.933,14.103,"Is a city on a ridge overlooking Taal Lake"],
+["Antipolo",121.167,14.583,"Manilans make their annual summertime pilgrimage to the shrine of the Nuestra Senora dela Paz y Buenviaje…"],
+["Corregidor Island",120.573,14.386,"A small island in the Philippines"],
+["Bataan",120.417,14.667,"Historic province with memories of World War II"],
+["Taal",120.933,13.883,"Is a heritage town containing many Spanish period homes that were built from the spoils of coffee, sugar and…"],
+["Baguio",120.6,16.417,"Lies further north and up in the mountains of the Cordilleras"]
+],
+"marrakesh":[
+["Amizmiz",-8.25,31.217,"With one of the largest Berber souks in the High Atlas Mountains every Tuesday, Amizmiz is well worth a trip"],
+["Asni",-7.981,31.25,"A lovely rural village in the Atlas mountains"],
+["Oukaimeden",-7.867,31.2,"A ski resort with a distinct Moroccan touch"],
+["Ourika Valley",-7.783,31.4,"Tours involve stopping several times en route to the valley to look in tourist shops, a Berber house, and a…"],
+["Setti Fatma",-7.676,31.226,"The residential part is above the road and is not visited too much"],
+["Essaouira",-9.77,31.513,"Charming coastal city"]
+],
+"medellin":[
+["Guatape",-75.159,6.232,""],
+["Santa Fe de Antioquia",-75.833,6.55,"A tropical town with beautiful colonial architecture"],
+["Marinilla",-75.339,6.174,"A city located in the East subregion of the department of Antioquia, Colombia"],
+["Jerico",-75.783,5.783,"A small town in Antioquia"],
+["Jardín",-75.82,5.6,"A town located in the southernmost part of the department of Antioquia"],
+["Las Orquídeas National Natural Park",-76.245,6.537,"A protected natural area on the western slopes of the Andes mountains in the Antioquia region of Colombia"]
+],
+"mexico-city":[
+["Teotihuacan",-98.844,19.692,"50 km. The ancient city of giant pre-Columbian pyramids"],
+["Desert of the Lions",-99.306,19.316,"28 km. The site of an abandoned Carmelite convent from the early 17th century is surrounded by trees in the…"],
+["Iztacchuatl-Popocateptl National Park",-98.677,19.31,"60 km. When you look east from downtown, the horizon is dominated by two snow-capped mountain peaks, known…"],
+["Cuernavaca",-99.227,18.922,"80 km. The capital city of the state of Morelos. It's known worldwide as \"The City of Eternal Spring\" due to…"],
+["Tepoztlan",-99.1,18.983,"80 km. A cool new age city south of Mexico City which has an interesting pyramid on top of a mountain. The…"],
+["Oaxtepec",-98.967,18.9,"100 km. It's a great place to get out of the hectic city and do some swimming. The climate is constantly warm…"],
+["Puebla",-98.2,19.05,"140 km. UNESCO world heritage place for its colonial architecture and site of the battle with the French army…"],
+["Taxco",-99.605,18.556,"180 km. Famous for its beautiful colonial architecture and narrow cobbled streets"],
+["Valle de Bravo",-100.133,19.183,"140 km. A beautiful town next to a lake and in the middle of the forest, great place for all kinds of sports…"],
+["San Miguel de Allende",-100.8,20.933,"270 km. A city known for relaxing. There are thermal pools just outside the city. The old town is a UNESCO…"],
+["Querétaro",-100.383,20.6,"220 km. A big aqueduct goes through the city. The old town is a UNESCO world heritage. There you can taste a…"],
+["Pachuca",-98.733,20.117,"90 km. \"The Beautiful Windy\". A cozy little miners city"]
+],
+"montevideo":[
+["Atlántida",-55.758,-34.774,"A town in the Canelones department, in the Rio de la Plata part of Uruguay"],
+["Colonia",-57.844,-34.471,"A pleasant little World Heritage colonial town, 180 km west"],
+["La Paloma",-54.155,-34.665,"Beach resort further east, also contains some historical buildings, 227 km to the east"],
+["Piriapolis",-55.283,-34.9,"A smaller and more laid-back version of Punta del Este, also containing a castle"],
+["Punta del Este",-54.95,-34.967,"The most important beach resort town in the country, 120 km east of Montevideo"],
+["Fray Marcos",-55.737,-34.194,"A little Uruguayan town in the department of Florida, in the Central Interior"]
+],
+"malaga":[
+["Marbella",-4.883,36.517,"A cosmopolitan beach resort on the Costa del Sol in Spain"],
+["Nerja",-3.867,36.733,"A seaside resort on the Costa del Sol, in the region of Andalucia of Spain"],
+["Costa del Sol",-4.48,36.79,"A long stretch of Mediterranean coastline in the Andalucia region of southern Spain"],
+["Ronda",-5.165,36.737,"A town in Malaga in Spain"],
+["Granada",-3.601,37.178,"A city in Granada Province in the Andalucia region of Spain"],
+["Gibraltar",-5.347,36.139,"An overseas territory of the United Kingdom at the entrance to the Mediterranean Sea"]
+],
+"merida":[
+["Yucatán",-89,20.833,"A state in the north western part of the Yucatán Peninsula, with its coastline facing the Gulf of Mexico"],
+["Campeche",-90.533,19.85,"180 km - From the ADO \"centro histórico\" bus station in Mérida, buses leave almost every 30 minutes for the…"],
+["Valladolid (Mexico)",-88.202,20.689,"A small city of 56,000 people (2020) in the state of Yucatán that is about a 45-minute drive from the…"],
+["Tulum",-87.3,20.417,""],
+["Chichen Itza",-88.569,20.683,""],
+["Hecelchakán",-90.134,20.178,"A small city of about 10,000 people (2010) in the state of Campeche in Mexico's Yucatán Peninsula"]
+],
+"nairobi":[
+["Mount Longonot National Park",36.45,-0.91,"Daytrip to hike on a 2700m volcano"],
+["Kiambu",36.833,-1.167,"A major town and the capital of Kiambu County, located just north of Nairobi in Kenya"],
+["Hell's Gate National Park",36.329,-0.908,""],
+["Nairobi National Park",36.859,-1.373,"The closest national park to Nairobi in Kenya"],
+["Maasai Mara National Reserve",35.144,-1.4,"Kenya's most important National Park"],
+["Aberdare National Park",36.699,-0.38,"Known for high population of rhinos"]
+],
+"oaxaca":[
+["Hierve el Agua",-96.276,16.866,""],
+["Mitla",-96.36,16.919,"One of the most important Zapotec archaeological sites in Oaxaca, second only to Monte Alban"],
+["San José del Pacífico",-96.503,16.169,"140 km. A small town high in the mountains famous for its psychedelic mushrooms"],
+["Puerto Escondido",-97.069,15.865,"A town in Oaxaca on the Oaxaca-Pacific coastline, with around 30,000 inhabitants"],
+["Orizaba",-97.1,18.85,"A city in Veracruz, Mexico"],
+["Córdoba (Mexico)",-96.933,18.883,""]
+],
+"osaka":[
+["Kyoto",135.768,35.012,""],
+["Suita",135.517,34.767,"A city in Osaka (prefecture)"],
+["Hirakata",135.65,34.817,"Home to the child-friendly Hirakata Park and Kansai Gaidai University"],
+["Ibaraki (Osaka)",135.569,34.816,"A city in Osaka (prefecture)"],
+["Minō",135.467,34.833,"A popular maple watching spot in autumn and nature escape all year round"],
+["Mount Koya",135.586,34.212,""]
+],
+"palermo":[
+["Alcamo",12.967,37.967,"A town in the Trapani province of western Sicily"],
+["Erice",12.588,38.038,"A hilltop town in western Sicily, perched on Monte Erice above the coastal city of Trapani"],
+["Castellammare del Golfo",12.883,38.024,"A picturesque coastal town in the province of Trapani, Sicily"],
+["Trapani",12.517,38.017,""],
+["Caltanissetta",14.067,37.483,"A medium-sized city in central Sicily, Italy"],
+["Agrigento",13.583,37.317,""]
+],
+"panama-city":[
+["Soberanía National Park",-79.66,9.074,"A national park close to Panama City that offers good hiking trails"],
+["Taboga",-79.55,8.783,"Take a boat trip out to the islands off the coast of Panama City"],
+["Gamboa",-79.701,9.121,"Check out the birds and Chagres River"],
+["Portobelo",-79.655,9.554,"Visit the forts, a UNESCO World Heritage Site"],
+["San Blas Islands",-78.82,9.57,"Take a tour of the islands"],
+["El Valle",-80.13,8.601,"A town in Cocle province, Central Panama"]
+],
+"penang":[
+["Alor Setar",100.367,6.117,"Capital of Kedah state"],
+["Hat Yai",100.467,7.017,"The largest city in southern Thailand, about 4 hours away by road"],
+["Ipoh",101.07,4.6,"Capital of Perak state"],
+["Kota Bharu",102.25,6.133,"Capital of Kelantan state"],
+["Langkawi",99.8,6.53,"A popular tourist destination famous for beach resorts"],
+["Taiping",100.733,4.85,"A town at North of Perak state"]
+],
+"phnom-penh":[
+["Doun Kaev",104.78,10.987,"A small city of about 40,000 in the Mekong Lowlands and Central Plains south of Phnom Penh"],
+["Kampong Speu",104.533,11.45,""],
+["Kampong Cham",105.45,12,"The seventh largest city in Cambodia, but a relatively small city"],
+["Chau Doc",105.117,10.7,"A city in the heart of the Mekong Delta, in Vietnam"]
+],
+"phuket":[
+["Ao Nang",98.823,8.031,"3 hours by ferry, the top beach destination in Krabi province"],
+["Ao Phang Nga National Park",98.559,8.227,"Famous for its limestone cliffs, caves, mangroves, fishing villages and James Bond Island"],
+["Ko Phi Phi",98.77,7.739,"Parts of The Beach were filmed at this stunningly beautiful location"],
+["Ko Yao",98.6,8.117,"One of the last islands in the region that is not over-developed"],
+["Khao Lak",98.252,8.664,"Family-oriented resort region for those looking for peace, quiet, and nature"],
+["Khao Sok National Park",98.535,8.904,"One of the most beautiful wildlife reserves in Thailand"],
+["Ko Lanta",99.05,7.65,"Another laid-back island destination that is gaining more popularity"],
+["Ko Phayam",98.402,9.737,"One of Thailand's most beautiful small islands, 20 min by boat from Ranong"],
+["Similan Islands",97.7,8.6,"National park consisting of nine small islands, hugely popular among divers due to its outstanding beauty"]
+],
+"playa-del-carmen":[
+["Cozumel",-86.917,20.417,"20 km. The large island off the coast of Playa is famous for snorkeling and scuba near the Great Maya Reef…"],
+["Tulum",-87.3,20.417,"65 km. The town has become a popular tourism destination. Nearby is the Tulum Archeological Site"],
+["Cancún",-86.847,21.174,"A popular Caribbean tourist destination on the northeast tip of Mexico's Yucatán Peninsula, in Quintana Roo…"],
+["Puerto Morelos",-86.888,20.84,"A town in Quintana Roo on the Yucatán Peninsula, about 20 km south of Cancún"],
+["Mahahual",-87.709,18.714,"A city in the municipality of Othón P"],
+["Valladolid (Mexico)",-88.202,20.689,"140 km. From an accommodation in Valladolid it's more convenient than from Playa del Carmen to visit the…"]
+],
+"pokhara":[
+["Annapurna",83.95,28.583,"An area in western Nepal where some of the most popular treks are located"],
+["Poon Hill",83.689,28.399,"One of the most popular viewpoints in the Annapurna Conservation Area, Nepal"],
+["Lumbini",83.275,27.467,"The sacred site of the birth of Sakyamuni Buddha"],
+["Kathmandu",85.32,27.71,"The largest city and capital of Nepal, and the namesake of the Kathmandu Valley"],
+["Chitwan National Park",84.333,27.5,""],
+["Himalayas",84,29,"A range of mountains in Asia, stretching from the Indus River in Pakistan, through India, Nepal and Bhutan…"]
+],
+"porto":[
+["Matosinhos",-8.667,41.208,"A city and municipality in Douro Litoral, Portugal"],
+["Espinho",-8.633,41,"A seaside resort town of 32,000 people (2011) in the north of Portugal"],
+["Aveiro",-8.65,40.633,"The provincial capital city of Beira Litoral province, nestled next to a ria, (a salt water lagoon) and the…"],
+["Minho",-8.416,41.818,"Go on a day trip to this region"],
+["Peneda-Gerês National Park",-8.15,41.717,"Go on a day trip to this park"],
+["Douro Litoral",-7.749,41.3,"A subregion in Northern Portugal"]
+],
+"prague":[
+["Kutná Hora",15.268,49.949,"A once prosperous silver mining town in the 14th and 15th centuries with the fantastic Saint Barbara church…"],
+["Žatec",13.537,50.326,"A town of 19,000 people (2023) in North Bohemia on the Ohře river"],
+["Karlštejn",14.186,49.938,"A town approximately 20 km west of Prague best known for Karlštejn Castle"],
+["Terezín",14.15,50.5,"Fortified town in NW Bohemia, the impressive Small Fortress was used by Nazis as a concentration camp during…"],
+["Kokořínsko",14.6,50.5,"A landscape protected area (CHKO) in Central Bohemia region of Czech Republic"],
+["Český Krumlov",14.315,48.811,"A beautiful town of 14,600 inhabitants in Southern Bohemia, in the Czech Republic"],
+["Karlovy Vary",12.867,50.233,"A historic spa town in West Bohemia, in the western Czech Republic"],
+["Mariánské Lázně",12.701,49.964,"A spa town in West Bohemia in Western Czech Republic with a population of 13,300 and is close to the German…"],
+["Olomouc",17.251,49.594,""],
+["Kroměříž",17.393,49.299,"Nice town with a chateau and gardens in Moravia, reachable by train only with a transfer"],
+["Brno",16.617,49.2,"Second largest town in Czechia, capital of Moravia"],
+["Liberec",15.067,50.717,"Centre of winter sports in North Bohemia, entry point to Jizerské hory mountains"],
+["Tábor",14.676,49.413,"Nice historic town in South Bohemia, reachable by frequent trains (1 hr)"]
+],
+"puerto-escondido":[
+["Mazunte",-96.553,15.667,"A nearby town with less tourism than Puerto Escondido and quiet beaches, on the Pacific Coast Backpacker Route"],
+["Zipolite",-96.512,15.662,"A growing backpacker beach destination along the south-western Pacific coast of Oaxaca, Mexico"],
+["Lagunas de Chacahua National Park",-97.687,15.967,"Good for surfing and for bird watching, as well as exploring the mangroves with a guide by canoe"],
+["San José del Pacífico",-96.503,16.169,"A beautiful hillside town high in the mountains in the state of Oaxaca, Mexico"],
+["San Agustinillo",-96.544,15.666,"A small beach and fishing town on the Oaxaca coast in southern Mexico"],
+["Huatulco",-96.333,15.85,""]
+],
+"quito":[
+["Mindo",-78.8,-0.033,"A small town in the Andean foothills of Ecuador"],
+["Otavalo",-78.267,0.233,"A city in the North of Ecuador"],
+["Cotopaxi",-78.438,-0.681,""],
+["Illiniza",-78.717,-0.657,"An extinct stratovolcano with two summits"],
+["Pululahua Geobotanical Reserve",-78.463,0.038,""],
+["Tena",-77.816,-0.989,"A town in Ecuador's Amazon jungle area"]
+],
+"riga":[
+["Sigulda",24.867,57.15,"A town in central Latvia with many interesting castles and historic points of interest"],
+["Jūrmala",23.75,56.967,"A popular holiday and sea resort town with wooden houses just west of Riga, which claims to have the longest…"],
+["Salaspils",24.35,56.867,"A former German concentration camp site 15 km southeast of Riga"],
+["Ligatne",25.05,57.233,"A village fairly well known for its nature trails, with a great natural park with wildlife animals and \"fairy…"],
+["Cēsis",25.267,57.317,"One of the country's oldest towns"],
+["Liepāja",21.014,56.512,"Named \"the city of wind\", and the southwestern most city of Latvia"],
+["Valka",26,57.767,"A unique town on the Estonian border, which runs through the town centre, creating Valga on the other side"],
+["Tartu",26.717,58.383,"Museum-rich and hanseatic city on the banks of the Emajõgi River"],
+["Pärnu",24.5,58.383,"Estonia's 4th largest city and the summer capital of Estonia, popular for its balneo-therapy complexes and…"],
+["Kaunas",23.933,54.9,"The second-largest city in Lithuania"],
+["Klaipėda",21.133,55.7,"A beach town near Nida and the Curonian Spit"],
+["Šiauliai",23.317,55.933,"Famous for the Hill of Crosses"]
+],
+"rio":[
+["Niterói",-43.104,-22.883,"15km from downtown"],
+["São Gonçalo",-43.054,-22.827,"25km from downtown"],
+["Duque de Caxias",-43.312,-22.786,"20km from downtown"],
+["Maricá",-42.819,-22.919,"55km from downtown"],
+["Rio Bonito",-42.626,-22.708,"75km from downtown"],
+["Cachoeiras de Macacu",-42.741,-22.602,"90km from downtown"],
+["Guapimirim",-42.982,-22.537,"75km from downtown"],
+["Paracambi",-43.709,-22.611,"70km from downtown by railway (80km by road)"],
+["Armação dos Búzios",-41.883,-22.75,"170 km. It's a small peninsula with several nice beaches, an abundance of night clubs and the lowest rainfall…"],
+["Cabo Frio",-42.019,-22.879,"170 km. A popular tourist destination. It's famous for its beautiful beaches with fine white sand and crystal…"],
+["Arraial do Cabo",-42.017,-22.967,"170 km. It's a small town near Búzios. Its beaches have the most beautiful turquoise waters of Rio de Janeiro…"],
+["Mangaratiba",-44.033,-22.967,"100km from downtown Rio"],
+["Ilha Grande",-44.167,-23.133,"180 km. It's noted for its scenic beauty, unspoilt tropical beaches, luxuriant vegetation and rugged…"]
+],
+"rome":[
+["Cerveteri",12.1,42,"A town in Lazio, Italy"],
+["Frascati",12.683,41.817,"One of the Castelli Romani, historic hill towns southeast of Rome"],
+["Ostia",12.298,41.757,""],
+["Tivoli",12.8,41.96,"A city in Lazio"],
+["Anzio",12.629,41.447,"A city in Lazio, Italy, about 57 km south of Rome"],
+["Civitavecchia",11.8,42.1,"The port of Rome, is the point of arrival and departure of hundreds of ships, cruises, and ferries travelling…"],
+["Viterbo (province)",12.104,42.419,"A province of Lazio Region of Italy"],
+["Viterbo",12.1,42.417,"A city of 68,000 people (2017) in Lazio, a central region of Italy"],
+["Tarquinia",11.756,42.249,"A town in Lazio, Italy"],
+["Campania",14.6,40.83,"A region of Southern Italy, famous for the spectacular Amalfi Coast"],
+["Naples",14.25,40.833,"An ancient port on the Mediterranean sea"],
+["Pompeii",14.5,40.75,""]
+],
+"santa-teresa":[
+["Jacó",-84.628,9.615,"One of the two largest tourist towns on the Central Pacific Coast of Costa Rica"],
+["La Fortuna",-84.645,10.471,"A small town in the north of Costa Rica"],
+["Tamarindo",-85.842,10.299,""],
+["Manuel Antonio National Park",-84.136,9.376,"A national park in the Central Pacific region of Costa Rica in the municipality of Manuel Antonio, south of…"],
+["Monteverde and Santa Elena Cloud Forest Reserves",-84.817,10.3,""],
+["Manuel Antonio",-84.156,9.411,"One of the most popular tourist destinations in Costa Rica due to its beautiful beaches and rich wildlife"]
+],
+"santiago":[
+["Farellones",-70.314,-33.351,"A small mountain village in Central Chile"],
+["Rancagua",-70.75,-34.167,"A city in the O'Higgins Region"],
+["Viña del Mar",-71.517,-33,"90 minutes away is the beach capital of the country, and it also has nice parks, gardens, restaurants, cafes…"],
+["Valparaíso",-71.617,-33.05,"Next to Vina del Mar is one of the largest ports on the Pacific, but certainly not a dirty industrial behemoth"],
+["Aconcagua",-70.013,-32.655,"A mountain in the Mendoza province of Argentina, not far from the Chilean border"],
+["Portillo",-70.05,-32.833,"A ski resort in Central Chile"]
+],
+"seoul":[
+["Gwacheon",126.99,37.431,"Connected by short metro ride, it is home to many attractions such as Seoul Grand Park, Seoul Zoo, MMCA…"],
+["Yeongjong Island",126.517,37.483,"Beaches, hot springs and fresh sea breezes"],
+["Yongin",127.2,37.233,"South of Seoul, home to Everland, Korea's most popular theme park as well as the Korean Folk Village, where…"],
+["Gapyeong",127.509,37.831,"A popular weekend getaway, east of Seoul"],
+["Suwon",127.017,37.267,"30 km south of Seoul, the home of Hwaseong Fortress (화성), a UNESCO world heritage site"],
+["DMZ (Korea)",127.27,38.3,"The 'last frontier of the cold war', and is very close to Seoul"],
+["Chuncheon",127.733,37.867,"Filmed in many Korean dramas and movies and now accessible by subway from Seoul"]
+],
+"seville":[
+["Sierra Norte",-5.675,37.917,"Towards the North of Sevilla, it makes for a nice change from the monotonous landscape of the Guadalquivir…"],
+["Santiponce",-6.043,37.435,"A town of 8,500 people (2015) in Andalucia, near Seville"],
+["Sierra de Aracena",-6.585,37.96,"Towards the North West of Sevilla, it is one of the most famous places for Jamón in Spain and full of lovely…"],
+["Córdoba (city, Spain)",-4.767,37.883,"Remarkable old city with its moorish Mezquita, white-walled Jewish quarter and Medina Azahara archeological…"],
+["Granada",-3.601,37.178,"A city in Granada Province in the Andalucia region of Spain"],
+["Cádiz",-6.283,36.533,"The chief city of Cádiz Province in Andalusia, the southernmost part of Spain"],
+["Huelva",-6.95,37.25,"Discovering a 19th-century British town in the middle of this Andalusian city is definitely remarkable"]
+],
+"siargao":[
+["Socorro (Surigao del Norte)",125.95,9.633,"An island town in Caraga Region"],
+["Surigao",125.5,9.79,"A city in Caraga Region of Philippine island of Mindanao"],
+["Butuan",125.53,8.95,"A city in the province of Agusan del Norte in the Philippines"],
+["Tandag",126.183,9.067,""],
+["Limasawa",125.072,9.933,"An island municipality in Southern Leyte, Eastern Visayas, Philippines"]
+],
+"siem-reap":[
+["Tonle Sap Lake",104.067,12.883,"Southeast Asia's biggest lake with floating villages and a rich biodiversity"],
+["Banteay Chhmar",103.109,14.071,"The forgotten Angkorian complex in neighboring Banteay Meanchey Province"],
+["Battambang",103.2,13.1,"Cambodia's second largest city with Buddhist temples, shrines and statues"],
+["Koh Ker",104.533,13.783,"The ancient capital, much less touristy than Angkor"],
+["Kampong Thom",104.9,12.7,"A gateway to the world heritage listed ruins of Sambor Prei Kuk"],
+["Phnom Penh",104.921,11.565,"The modern capital, with the Royal Palace and sites related to the gruesome Khmer Rouge regime and the…"]
+],
+"singapore":[
+["Batam",104.033,1.083,"The nearest Indonesian island to Singapore, just a short ferry trip away"],
+["Johor Bahru",103.733,1.483,"Malaysian city just across the Causeway"],
+["Iskandar Puteri",103.6,1.47,"A city in the state of Johor, Malaysia"],
+["Bintan",104.5,1,"Indonesian island just 55 min away by ferry, offering both high-end resorts and the \"real Indonesia\"…"],
+["Malacca",102.256,2.206,"Once one of the three Straits Settlements, now a sleepy colonial town and a"],
+["Tanjung Pinang",104.429,0.904,"The main town on the island of Bintan, and the capital of Riau Islands province"]
+],
+"sliema":[
+["Mdina",14.403,35.886,"A small city in Malta and its former capital"],
+["Cottonera",14.522,35.877,"The name used when referring to the three historic and ancient cities of Birgu (aka Vittoriosa), Isla (aka…"],
+["Gozo",14.256,36.05,"An island of the Maltese archipelago in the Mediterranean Sea"],
+["Southern Harbor of Malta",14.545,35.842,""],
+["Marsaxlokk",14.545,35.842,"Fishing village south of the island"],
+["Mosta",14.423,35.914,"3rd largest city (in population) of Malta, boasting of Mosta Dome – the fourth-largest dome in Europe and the…"],
+["Rabat (Malta)",14.399,35.882,"Hosts numerous historical attractions such as St. Paul's catacombs and the Domus Romana (previously known as…"],
+["Victoria (Malta)",14.417,35.883,"The main town on Gozo"]
+],
+"sofia":[
+["Pernik",23.033,42.6,"An industrial city in Central Western Bulgaria, close to the capital Sofia"],
+["Dupnitsa",23.12,42.27,"A town in Central Western Bulgaria, under the slopes of Rila, the highest mountain in the country"],
+["Samokov",23.55,42.333,"A town in Central Western Bulgaria, under the slopes of the Rila mountain, south-east of the capital Sofia"],
+["Balkan Mountains",25,42.7,"Home to ancient ruins, colourful monasteries, picturesque traditional architecture, and modern hiking trails…"],
+["Plovdiv",24.75,42.15,"Bulgaria's second most populous city, with good highway and rail connections to Sofia"],
+["Veliko Tarnovo",25.65,43.083,"A beautiful city along a winding river, the former capital of Bulgaria in the Middle Ages"]
+],
+"split":[
+["Hvar",16.733,43.133,"A day trip by boat to this island is well worth the effort"],
+["Brač",16.666,43.311,"An alternative could be the boat to the island of Brač which is just the other side of the water"],
+["Solta",16.29,43.384,"Another gorgeous island easily reachable by ferry from Split within an hour"],
+["Krka National Park",15.973,43.802,"One of eight national parks in Croatia"],
+["Omiš",16.683,43.433,"This little town is situated on the mouth of Cetina river and its magnificent canyon"],
+["Makarska",17.033,43.3,"A popular resort town with beautiful beaches, 60 km southeast of Split"]
+],
+"sao-paulo":[
+["Mogi das Cruzes",-46.193,-23.523,"A popular destination for rural and ecotourism, with hiking trails, a peak, rocks, parks, and small waterfalls"],
+["Guararema",-46.035,-23.415,"Small town with the old railway station as its symbol, you can take the tourist train, go to the park, walk…"],
+["Embu das Artes",-46.852,-23.649,"Town just Southwest of São Paulo, known for its talented local artists"],
+["Pirapora do Bom Jesus",-47.002,-23.397,"Destination of a Catholic pilgrimage that is one of the oldest state's traditions"],
+["Santana de Parnaíba",-46.918,-23.444,"City with a valuable Colonial historical center and strong religious traditions"],
+["Santo André",-46.533,-23.657,"Containing the English-built village of Paranapiacaba and ecotourism options in the area"],
+["Guarujá",-46.256,-23.994,"Many Paulistanos have their beach houses in this town, which becomes packed with tourists during the summer…"],
+["Santos",-46.325,-23.937,"Estuary city near São Paulo, home to Pelé's famous football team Santos F.C"],
+["Peruíbe",-47,-24.31,"Last south coast city nearby São Paulo, home of the Juréia-Itatins Ecological Station, the biggest Atlantic…"],
+["São Sebastião",-45.41,-23.76,"Second in preference for summer houses, the beaches of São Sebastião are a mixture of rustic paradisiac…"],
+["Ubatuba",-45.07,-23.439,"Beautiful beaches are the main attraction of this place, as well as its well-preserved nature"],
+["Ilhabela",-45.41,-23.76,"Accessible only from São Sebastião by ferry, it is an archipelago with various savage beaches and ecotourism…"],
+["Itu",-47.299,-23.264,"Historical city that was the birthplace of Brazilian Republic, and with a theme of \"oversized things\""],
+["Boituva",-47.673,-23.284,"The \"National Skydive Capital\""],
+["Aparecida",-45.23,-22.847,"A major Christian pilgrimage destination, containing the second largest Catholic temple in the World"],
+["Campos do Jordão",-45.591,-22.739,"Charming little town in the mountains, at 1,600 m high"]
+],
+"taghazout":[
+["Imouzzer",-9.483,30.68,"Mountain village above Paradise Valley, known for its waterfall, which only flows after rain"],
+["Imsouane",-9.823,30.84,"A quieter surf village about 1.5 hours north, known for one of the longest right-hand waves in Morocco"],
+["Agadir",-9.6,30.433,"A city in the southern part of Morocco"],
+["Essaouira",-9.77,31.513,"Walled port town about 3 hours north"],
+["Taroudannt",-8.867,30.467,"A market town in Southern Morocco about 72 km(45 miles) inland from Agadir"],
+["Mirleft",-10.035,29.58,""]
+],
+"taipei":[
+["Tamsui",121.433,25.167,"An old port town northwest of Taipei, is the main scene of the Taiwanese movie-Secret by Jay Chou"],
+["Jiufen",121.843,25.107,"A small town in the Ruifang District of New Taipei City, in the hills overlooking the northeast coast of…"],
+["Banqiao",121.446,25.011,"A district and administrative capital of New Taipei, Taiwan"],
+["Fulong",121.945,25.021,"A village in New Taipei City"],
+["Yingge",121.45,24.95,"A district in New Taipei in Taiwan"],
+["Hsinchu",120.971,24.805,"A city in the north-western part of Taiwan"],
+["Taroko Gorge",121.333,24.167,"Here, the Liwu River cuts through 3,000-foot marble cliffs"],
+["Shei-pa National Park",121.138,24.387,"The fifth national park of Taiwan"],
+["Sun Moon Lake",120.917,23.867,""]
+],
+"tallinn":[
+["Maardu",24.989,59.457,"A neighboring town 15 km east"],
+["North Estonia",25.093,59.417,"20 km east, is Estonia's largest waterfall"],
+["Lahemaa National Park",25.8,59.571,"About 50 km east, a place to find some nice forests, coast, swamps, beautiful bogs, and 4 interesting manors"],
+["Kaberneeme",25.267,59.517,"A village about 40 km east on the coast"],
+["Paldiski",24.05,59.35,"40 km west, this former Soviet closed city is a great place to see remains of Soviet military and industrial…"],
+["Soomaa National Park",25.106,58.441,"About 60 km south and second largest national park in Estonia, known for its swamps and bogs (Soomaa means…"],
+["Viljandi",25.6,58.367,"A beautiful, ancient and hilly city, known for its annual Viljandi Folk Music Festival, beautiful old town…"],
+["Tartu",26.717,58.383,"2 hr by car, 2 hr 30 min by bus, south east"]
+],
+"tamarindo":[
+["Playas del Coco",-85.8,10.65,"A small beach town in Guanacaste province, on the North Pacific Coast of Costa Rica"],
+["Liberia (Costa Rica)",-85.433,10.633,"The capital city of the Guanacaste province of Costa Rica"],
+["San Juan del Sur",-85.867,11.25,"A popular beach and party town on the Pacific coast of southwestern Nicaragua"],
+["Monteverde and Santa Elena Cloud Forest Reserves",-84.817,10.3,""],
+["Montezuma",-85.067,9.65,"A town near the southern tip of the Nicoya Peninsula on the Central Pacific coast of Costa Rica"],
+["Rincón de la Vieja Volcano National Park",-85.324,10.83,"A park of"]
+],
+"tbilisi":[
+["Mtskheta",44.717,41.85,"The old capital, and nearby is Jvari monastery"],
+["Rustavi",45,41.533,"For a Soviet immersive experience, to the east"],
+["Telavi",45.483,41.917,"Gateway to the close-by Alaverdi Monastery, Gurjaani (part of the wine route) and the mountain region of…"],
+["Udabno",45.377,41.447,"A 6th-century cave monastery, though not as impressive as Vardzia"],
+["Gori",44.109,41.978,"Known for its Stalin cult and the close-by Uplistsikhe, a 3,600-year-old Silk Road cave city that was a major…"],
+["Sighnaghi",45.917,41.617,"A restored wine town with an extensive wall and close-by the popular Monastery of St. George at Bodbe (aka…"],
+["Gudauri",44.474,42.477,"A popular ski resort about 120 km north"],
+["Kazbegi",44.645,42.657,"A great hiking and mountaineer destination with one of the highest mountains in Europe, Mount Kazbeg, and…"],
+["Borjomi",43.383,41.833,"A resort town popular for its mineral well, the nearby Borjomi (Kharagauli) Nature Reserve, a hiking…"],
+["Vardzia",43.26,41.38,"The best cave monastery to visit in Georgia, beyond Uplistsikhe and David Gareja"],
+["Mestia",42.73,43.046,"A city in Upper Svaneti of Northwestern Georgia"],
+["Ozurgeti",41.983,41.933,"A good jumping off point for nearby beaches and mountain resorts"],
+["Debed Canyon",44.62,41.08,"About 2 hr from Tbilisi, there are day trips available in Tbilisi to this deep picturesque canyon, with…"]
+],
+"tenerife":[
+["La Gomera",-17.233,28.12,"A hiking center, but less diverse than Tenerife and only recommended if one cannot get enough—1 hour away by…"],
+["Santa Cruz de Tenerife",-16.25,28.467,"The capital"],
+["La Esperanza (El Rosario)",-16.367,28.452,"A town, in El Rosario municipality, founded by Castillian conquerors"],
+["San Cristóbal de La Laguna",-16.32,28.48,"A city in Tenerife"],
+["Tegueste",-16.34,28.523,"Guanche era colonial town, famous for its wines"],
+["El Sauzal",-16.435,28.48,"A town surrounded by rolling hills with vineyards"],
+["Garachico",-16.764,28.373,"A harbour city, partially destroyed and rebuilt after a volcanic eruption in the 18th century with a large…"],
+["Icod de los Vinos",-16.7,28.35,"Famous for its millenary Drago tree, local wines, and the largest volcanic cave in Europe"],
+["Gran Canaria",-15.6,27.967,"Second largest island, 2½ hr by ferry"],
+["La Palma",-17.867,28.667,"An island of the Canary Islands, which are an integral part of Spain"],
+["San Andrés (Tenerife)",-16.192,28.505,"One of the oldest settlements of Tenerife with a large white sand beach, artificially created with the help…"],
+["Taganana",-16.218,28.561,"A traditional town in the Anaga Rural Park with a rich tradition in sugar cane and wine cultivation"],
+["Anaga Rural Park",-16.238,28.542,"A protected area redesignated from natural park to rural park"]
+],
+"tirana":[
+["Krujë",19.8,41.517,"A fascinating historical town close to Tirana"],
+["Durrës",19.441,41.323,""],
+["Shkodër",19.5,42.067,"Fourth largest city in Albania, close to Montenegro's border"],
+["Berat",19.95,40.7,"City of the thousand windows with old Turkish buildings and a fortress"],
+["Përmet",20.35,40.233,"An interesting town with popular thermal springs nearby"],
+["Ohrid",20.802,41.117,"A town in southwestern North Macedonia on the shore of Lake Ohrid"]
+],
+"tokyo":[
+["Kawagoe",139.483,35.933,"Old historical town also called \"Little Edo\""],
+["Kamakura",139.55,35.316,"Home to dozens of small temples and one Big Buddha, once the seat of the Kamakura shogunate"],
+["Odawara",139.152,35.265,"Houses the only Japanese castle in greater Tokyo area"],
+["Tokyo Disney Resort",139.883,35.63,"With Tokyo Disneyland (just like the ones everywhere else) and Tokyo Disney Sea (an only-in-Japan theme park…"],
+["Yokohama",139.638,35.444,"Japan's second-largest city and a suburb of Tokyo"],
+["Hachioji",139.317,35.667,"A refreshing climb up Mt. Takao through a forest to a shrine and beer garden"],
+["Kawasaki",139.7,35.517,"Home to the Nihon Minka-En park with 24 ancient farmhouses (more interesting than it sounds), not to mention…"],
+["Fujino",139.143,35.606,"A small town popular with locals and foreigners alike who are interested in the arts and enjoy beautiful…"],
+["Hakone",139.033,35.183,"For hot springs and views of Mount Fuji, Ashinoko Lake"],
+["Nikko",139.6,36.75,"Grandiose shrine and burial site of Shogun Tokugawa Iemitsu"],
+["Ashikaga",139.45,36.333,"Historical hometown of a famous shogun clan, first school in Japan, top flower park in Japan, and beautiful…"],
+["Kiryu",139.33,36.405,"Famous historical silk town with museums and bountiful nature for hiking and cycling lovers looking to get a…"],
+["Kinugawa",139.71,36.82,"Onsen town in Nikko, home to Edo Wonderland Nikko Edomura, a theme park set in the Edo period with shows…"]
+],
+"ubud":[
+["Candidasa",115.567,-8.5,"A coastal town in East Bali"],
+["Bedugul",115.167,-8.283,"A village and surrounding rural area in the mountain range of Central Bali"],
+["Tabanan",115.122,-8.551,"A town in Central Bali"],
+["Lovina",115.026,-8.163,"A quiet coastal town on the North Bali coastline 5 km west of the city of Singaraja"],
+["Nusa Lembongan",115.451,-8.682,"A small island off the southeast coast of the main island of Bali"],
+["Kuta",115.167,-8.733,"The best known tourist resort area on the island of Bali, Indonesia"]
+],
+"valencia":[
+["Albufera Natural Park",-0.314,39.326,"A fresh water lake which is part of the protected natural space, composed of the lake and surrounding marshy…"],
+["Manises",-0.464,39.493,"15 km northwest of Valencia, it is not only the site of Valencia's airport, but is also an important centre…"],
+["Paterna",-0.444,39.504,"This bedroom community 5 km to the northwest is known for its cave dwellings, Moorish tower, and Moors and…"],
+["El Puig",-0.305,39.591,"15 km north of Valencia, this village is best known for its impressive Gothic monastery, and is easily…"],
+["Torrent",-0.476,39.43,"9 km southwest of Valencia, the second largest city in Valencia province has a couple of interesting sights"],
+["Xàtiva",-0.519,38.989,"A city of 29,000 people (2018) in Valencia (province)"],
+["Buñol",-0.791,39.419,""],
+["Cullera",-0.244,39.169,"Is the nearest beach resort from the city, apart from the more aimed at locals Pobla de Farnals, and worth a…"]
+],
+"vilnius":[
+["Trakai",24.933,54.633,"A city in the Dzūkija region of Lithuania, 28 km west of the capital Vilnius"],
+["Dzūkija",24.741,54.54,"One of the five \"cultural regions\" of Lithuania, in the south of the country bordering Belarus"],
+["Kaunas",23.933,54.9,"The second-largest city in Lithuania, with a population of 304,000 in 2024"],
+["Alytus",24.05,54.4,"A city in Dzūkija or Dainava Region of southern Lithuania"],
+["Kėdainiai",23.967,55.283,"A city in the Aukštaitija region of Lithuania, with a population of 23,447 in 2023"],
+["Druskininkai",23.967,54.017,"A town in Dzūkija, the southern region of Lithuania, with a population of 13,170 in 2023"]
+],
+"warsaw":[
+["Żelazowa Wola",20.317,52.25,"The birthplace of Frédéric Chopin"],
+["Lublin",22.567,51.233,"A medieval city with a well preserved old town, it is now the largest city and main tourist attraction in…"],
+["Kazimierz Dolny",21.95,51.317,"A Renaissance town with a picturesque marketplace, it is a hub for painters and Boheme"],
+["Brest (Belarus)",23.667,52.133,"200 km away in Belarus, on the border with Poland and rich with history from both the Soviet times and before"],
+["Łódź",19.457,51.769,""],
+["Radom",21.167,51.4,"The second-largest city in Mazowieckie that gets little tourist traffic"]
+],
+"weligama":[
+["Matara",80.533,5.95,"A city in the Southern Province of Sri Lanka"],
+["Galle",80.216,6.035,""],
+["Unawatuna",80.25,6.017,"A beach resort town in southern Sri Lanka 5 km south of Galle"],
+["Mirissa",80.46,5.946,"The tourist-friendly beachside town is easily reached by train, bus or tuk-tuk"],
+["Hikkaduwa",80.1,6.14,"A beach town on the southwest coast of Sri Lanka, between the villages Thotagamuwa and Thiranagama"],
+["Sinharaja Forest Reserve",80.483,6.397,"(districts of Ratnapura, Matara and Galle) is one of the least disturbed and biologically unique lowland…"],
+["Yala National Park",81.432,6.338,"(141 km away) has a wide variety of animals living in its beaches, lagoons, freshwater lakes, rivers…"],
+["Ratnapura",80.4,6.667,"Udawalawe National Park where you can spot large herds of Asian elephants, deer and buffalo"]
+],
+"yerevan":[
+["Garni",44.733,40.117,"15 km east of Yerevan, has a Hellenistic temple and religious / royal complex, perched atop a canyon"],
+["Echmiadzin",44.3,40.167,"15 km west of Yerevan, is the Canterbury of Armenia, with a monastery and cathedral compound"],
+["Ashtarak",44.367,40.3,"A small city in Central Armenia 20 km northwest of Yerevan"],
+["Artashat",44.551,39.954,"A city in Central Armenia"],
+["Sevan",44.954,40.555,"A city in Lake Sevan Region, Armenia, about 3 km from the lake shore"],
+["Jermuk",45.683,39.85,"Sisian and Tatev monastery are further down the road southeast"],
+["Tbilisi",44.783,41.717,"The capital city of the country of Georgia, lying on the banks of the Mtkvari River"]
+],
+"yogyakarta":[
+["Borobudur",110.2,-7.6,"A Buddhist stupa and temple complex in Central Java dating from the 8th century, and a UNESCO World Heritage…"],
+["Magelang",110.218,-7.471,"An administrative and military academy city in the mountains in Central Java province in Indonesia"],
+["Salatiga",110.502,-7.339,"About 2½ hours from Yogyakarta, is closer to Semarang (1 hour) than Yogyakarta"],
+["Prambanan",110.492,-7.752,"A complex of massive ancient Hindu temples (candi) in Central Java, Indonesia"],
+["Surakarta",110.817,-7.667,"A region of Central Java in Indonesia"],
+["Gunung Kidul",110.6,-7.97,"A regency in Central Java, part of the Yogyakarta Special Region, Indonesia"]
+],
+"zagreb":[
+["Samobor",16.067,46.1,"A picturesque medieval town with well preserved old lore and long tourist tradition"],
+["Sisak",16.38,45.47,"A beautiful town at the intersection of 3 rivers with long history"],
+["Vrbovec",16.433,45.883,"A town for all who would like to see the typical way of Croatian life"],
+["Karlovac",15.55,45.483,"A stunning town at the intersection of 4 rivers"],
+["Ljubljana",14.5,46.05,"Slovenia"],
+["Nagykanizsa",16.992,46.455,"A city in Hungary in the Somogy-Zala hills, lying between the western corner of the Lake Balaton and the…"]
+],
+"zanzibar":[
+["Dar es Salaam",39.283,-6.8,"The largest city in Tanzania is well connected by air and by ferry"],
+["Stone Town",39.183,-6.167,"The vibrant and somewhat enchanting capital"],
+["Jambiani",39.547,-6.322,"Fishing village stretching miles along the beach with lots of small hotels and guesthouses"],
+["Kendwa",39.289,-5.753,"A small fishing village a couple of miles from Nungwi, a great place for reading on the beach or scuba diving"],
+["Matemwe",39.35,-5.87,"A village on the East Coast of Zanzibar"],
+["Nungwi",39.299,-5.726,"A popular small resort town on the northern tip of the island"],
+["Pemba Island",39.733,-5.217,"The quieter island is a short flight or ferry ride away"]
+]
+}}

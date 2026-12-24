@@ -31,6 +31,6 @@ export function Nearby({ id, city }) {
     ${load.state === 'ok' && !day.length && !weekend.length && html`<p class="fine">No ideas for this city yet.</p>`}
     <${Group} key=${`${id}-day`} label="Day trip" hint="up to 70 km" places=${day} from=${city.ll} />
     <${Group} key=${`${id}-weekend`} label="Weekend" hint="70 to 250 km" places=${weekend} from=${city.ll} />
-    ${day.length + weekend.length > 0 && html`<p class="fine">Distance in a straight line, the way there is longer. Google Maps does not know every local bus or ferry. Ideas and texts: <a href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a>, shortened, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`}
+    ${day.length + weekend.length > 0 && html`<p class="fine">Distance in a straight line, the way there is longer. Google Maps does not know every local bus or ferry. Check travel advice and visa rules if you cross a border. Ideas and texts: <a href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a>, shortened, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`}
   </section>`;
 }

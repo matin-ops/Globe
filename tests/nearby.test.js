@@ -40,7 +40,7 @@ test('Links', () => {
 test('Wikitext wird sauber gelesen', () => {
   const text = 'A\n==Go next==\n* [[Sintra]] — A \'\'beautiful\'\' [[UNESCO World Heritage site|town]] {{km|30}} away. More.\n* Take a bus to [[Mafra (Portugal)|Mafra]] and back\n===West===\n* \'\'\'[[Brac|Brač]]\'\'\' - An island nearby\n==Other==\n* [[Nope]]';
   assert.deepEqual(targets(section(text, 'Go next')), [
-    { title: 'Sintra', text: 'A beautiful town 30 km away' }, { title: 'Mafra (Portugal)', text: '' }, { title: 'Brac', text: 'An island nearby' }]);
+    { title: 'Sintra', label: undefined, text: 'A beautiful town 30 km away' }, { title: 'Mafra (Portugal)', label: 'Mafra', text: '' }, { title: 'Brac', label: 'Brač', text: 'An island nearby' }]);
   assert.equal(plain('[[File:a.jpg|thumb|x]]a&nbsp;b'), 'a b');
   assert.ok(brief('word '.repeat(60)).endsWith('…'));
 });

@@ -1,5 +1,6 @@
 // Erzeugt data/nearby.json: Ausflugsziele rund um die Nomadenstädte aus den „Go next“-Abschnitten von Wikivoyage.
-// Aufruf: npm run nearby. Wikivoyage bremst schnelle Abrufe, das Skript wartet dann wie verlangt.
+// Aufruf: npm run nearby -- orte.json (Koordinaten aus scripts/nearby-places.py).
+// Von Wikivoyage selbst kommen nur die Seiten der Städte. Schnelle Abrufe werden gebremst, das Skript wartet dann wie verlangt.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,7 @@ import { DAY_KM, WEEKEND_KM, distance } from '../js/nearby.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const API = 'https://en.wikivoyage.org/w/api.php?';
-const PER_GROUP = 8, MIN_KM = 4;
+const PER_GROUP = 8, MIN_KM = 4, ENOUGH = 6, FILL_KM = 120;
 
 // Seiten, die bei Wikivoyage anders heißen als bei uns, und Nachbarseiten für Orte mit wenigen Vorschlägen
 const PAGES = {
@@ -73,7 +74,7 @@ export function plain(text) {
   s = s.replace(/\{\{(km|mi|m|ft)\|([\d.,]+)[^}]*\}\}/gi, '$2 $1');
   for (let n = 0; n < 3; n++) s = s.replace(/\{\{[^{}]*\}\}/g, '');
   return s.replace(/\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]/g, '$1').replace(/\[https?:\S+\s*([^\]]*)\]/g, '$1').replace(/<[^>]+>/g, '')
-    .replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    .replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&amp;/g, '&').replace(/[[\]{}<>|]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 // Kürzt auf den ersten Satz und höchstens 110 Zeichen, ohne ein Wort zu zerschneiden
@@ -96,7 +97,7 @@ export function targets(text) {
     // Links mitten in einem Satz nennen oft nur nebenbei einen Ort, die Beschreibung passt dann nicht dazu
     const before = plain(line.slice(1, link.index)).replace(/^[*\s]+/, ''), own = before.length < 4;
     const rest = plain(line.slice(link.index + link[0].length));
-    out.push({ title: link[1].trim().replace(/_/g, ' '), text: own && /^[\s'"”)]*(?:\([^)]*\)\s*)?[—–:,.-]/.test(rest) ? brief(rest.replace(/^[\s'"”)]*\([^)]*\)/, '')) : '' });
+    out.push({ title: link[1].trim().replace(/_/g, ' '), label: link[2]?.trim(), text: own && /^[\s'"”)]*(?:\([^)]*\)\s*)?[—–:,.-]/.test(rest) ? brief(rest.replace(/^[\s'"”)]*\([^)]*\)/, '')) : '' });
   }
   return out;
 }
@@ -113,18 +114,33 @@ async function main() {
       return SECTIONS.flatMap((name, i) => (i && t === titles[0] && titles.length === 1 && section(text, 'Go next').length > 600 ? [] : targets(section(text, name))));
     });
   }
-  const info = await pages(Object.values(lists).flat().map((x) => x.title), { prop: 'coordinates|description|categories', colimit: 'max', cllimit: 'max', clcategories: ['Country articles', 'Continent articles', 'Disambiguation pages', 'Region articles', 'Topic articles'].map((c) => `Category:${c}`).join('|') });
+  const places = JSON.parse(readFileSync(process.argv[2]));
+  const countries = new Set(Object.values(read('countries.json').countries).filter((c) => !c.territory).map((c) => c.name));
+  const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9()]/g, '');
+  const bySimple = new Map(Object.keys(places).map((t) => [simple(t), t]));
+  // Links zeigen oft auf Weiterleitungen wie „Brac“, die Quelle kennt nur „Brač“. Dann hilft der sichtbare Linktext.
+  const find = ({ title, label }) => [title, label, bySimple.get(simple(title)), label && bySimple.get(simple(label))].find((t) => t && Object.hasOwn(places, t));
+
+  // „Sintra is a town …“ → „A town …“
+  const intro = (title) => { const m = plain(places[title][3]).match(/^.*?\b(?:is|are|was) (.*)$/); return m && /^(an?|the|one|two|located|also|known|home|europe|jordan)\b/i.test(m[1]) ? brief(m[1]) : ''; };
 
   const out = {};
   for (const [id, list] of Object.entries(lists)) {
     const { ll, name } = cities[id], seen = new Set(), groups = [[], []];
-    for (const { title, text } of list) {
-      const page = info.get(title), at = page?.coordinates?.[0];
-      if (!at || seen.has(page.title) || page.categories?.some((c) => /Country|Continent|Disambig|Topic/.test(c.title)) || name.includes(page.title)) continue;
-      seen.add(page.title);
-      const spot = [+at.lon.toFixed(3), +at.lat.toFixed(3)], km = Math.round(distance(ll, spot));
+    for (const item of list) {
+      const title = find(item);
+      if (!title || seen.has(title) || countries.has(title) || name.includes(title)) continue;
+      seen.add(title);
+      const km = Math.round(distance(ll, places[title]));
       if (km < MIN_KM || km > WEEKEND_KM) continue;
-      groups[km <= DAY_KM ? 0 : 1].push([page.title, ...spot, text || brief(page.description ?? '')]);
+      groups[km <= DAY_KM ? 0 : 1].push([title, ...places[title].slice(0, 2), item.text || intro(title)]);
+    }
+    // Zu wenige Vorschläge: die Orte in der Nähe mit den ausführlichsten Seiten ergänzen
+    const missing = ENOUGH - groups.flat().length;
+    if (missing > 0) {
+      const extra = Object.entries(places).filter(([t, p]) => p[2] && !seen.has(t) && !countries.has(t) && !name.includes(t.replace(/ \(.*/, '')) && !/airport|province|lowlands|plains|region/i.test(t))
+        .map(([t, p]) => ({ t, p, km: Math.round(distance(ll, p)) })).filter((x) => x.km >= 8 && x.km <= FILL_KM).sort((a, b) => b.p[2] - a.p[2]).slice(0, missing);
+      for (const { t, p, km } of extra) groups[km <= DAY_KM ? 0 : 1].push([t, p[0], p[1], intro(t)]);
     }
     // Reihenfolge von Wikivoyage entscheidet, wer bei vielen Zielen bleibt. Angezeigt wird nach Entfernung.
     out[id] = groups.flatMap((g) => g.slice(0, PER_GROUP));
