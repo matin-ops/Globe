@@ -1,6 +1,9 @@
 // Erzeugt data/nearby.json: Ausflugsziele rund um die Nomadenstädte aus den „Go next“-Abschnitten von Wikivoyage.
 // Aufruf: npm run nearby. Wikivoyage bremst schnelle Abrufe, das Skript wartet dann wie verlangt.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DAY_KM, WEEKEND_KM, distance } from '../js/nearby.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
@@ -22,16 +25,23 @@ const PAGES = {
 const SECTIONS = ['Go next', 'Cities', 'Towns', 'Cities and towns', 'Towns and villages', 'Other destinations'];
 
 const sleep = (s) => new Promise((done) => setTimeout(done, s * 1000));
+// Fertige Antworten bleiben einen Tag im temporären Ordner, damit ein abgebrochener Lauf nicht von vorn beginnt
+const CACHE = join(tmpdir(), 'my-globe-nearby');
 async function ask(params) {
   const url = API + new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params });
-  for (let turn = 0; turn < 12; turn++) {
+  const file = join(CACHE, `${createHash('sha256').update(url).digest('hex')}.json`);
+  if (existsSync(file) && Date.now() - statSync(file).mtimeMs < 864e5) return JSON.parse(readFileSync(file));
+  for (let turn = 0; turn < 20; turn++) {
     const res = await fetch(url, { headers: { 'user-agent': 'my-globe-nearby/1.0' }, signal: AbortSignal.timeout(40000) });
     const text = await res.text(), data = res.ok && text.startsWith('{') ? JSON.parse(text) : null;
-    if (data?.query) { await sleep(1.5); return data; }
-    if (data && !data.error) return { query: { pages: [] } };
-    await sleep(Number(res.headers.get('retry-after') ?? 10) + 3 + turn * 2);
+    if (data?.query) { mkdirSync(CACHE, { recursive: true }); writeFileSync(file, text); await sleep(1.5); return data; }
+    if (data?.error && data.error.code !== 'maxlag') throw new Error(`Wikivoyage: ${data.error.code}, ${data.error.info}`);
+    if (!data && res.status !== 429 && res.status < 500) throw new Error(`Wikivoyage: ${res.status}`);
+    const wait = Number(res.headers.get('retry-after') ?? 10) + 3 + turn * 2;
+    console.warn(`gebremst (${data?.error?.code ?? res.status}), warte ${wait} s`);
+    await sleep(wait);
   }
-  throw new Error('Wikivoyage bremst weiter. Bitte später noch einmal versuchen.');
+  throw new Error('Wikivoyage bremst weiter. Bitte später noch einmal versuchen, fertige Teile bleiben erhalten.');
 }
 
 // Fragt Seiten in Fünfzigergruppen ab. Liefert je gewünschtem Titel die Seite, auch über Weiterleitungen.
